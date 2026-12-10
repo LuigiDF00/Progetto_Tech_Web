@@ -9,7 +9,7 @@ export default function RulesPage() {
         <div className="hud-tag hud-tag-cyan" style={{ marginBottom: '0.8rem' }}>
           <HelpCircle size={14} /> SYSTEM MANUAL // REGS PROTOCOL
         </div>
-        <h1 className="page-title-neon" style={{ fontSize: '2.6rem', color: '#ffffff' }}>MANUALE REGEXRIDDLE</h1>
+        <h1 className="page-title-neon" style={{ fontSize: 'clamp(1.6rem, 5.8vw, 2.6rem)', color: '#ffffff' }}>MANUALE REGEXRIDDLE</h1>
         <p style={{ color: 'var(--text-muted)', fontSize: '1rem', maxWidth: '700px', margin: '0.4rem auto 0' }}>
           Guida completa al funzionamento del motore di sfida, alla creazione degli enigmi ed al punteggio del ranking.
         </p>
@@ -50,7 +50,7 @@ export default function RulesPage() {
               <p style={{ color: 'var(--text-muted)', fontSize: '0.88rem' }}>1 Esempio Positivo e 1 Esempio Negativo visibili a tutti.</p>
             </div>
 
-            <div style={{ background: '#050811', padding: '1rem', borderRadius: 'var(--radius-sm)', border: '1px solid rgba(255, 255, 255, 0.08)', gridColumn: 'span 2' }}>
+            <div className="grid-span-2" style={{ background: '#050811', padding: '1rem', borderRadius: 'var(--radius-sm)', border: '1px solid rgba(255, 255, 255, 0.08)' }}>
               <div className="hud-tag hud-tag-gold" style={{ marginBottom: '0.4rem' }}>3. VETTORI DI CONTROLLO SEGRETI</div>
               <p style={{ color: 'var(--text-muted)', fontSize: '0.88rem' }}>Fino a 10 stringhe positive e 10 negative trasparenti al sistema per validare le risposte degli altri giocatori.</p>
             </div>

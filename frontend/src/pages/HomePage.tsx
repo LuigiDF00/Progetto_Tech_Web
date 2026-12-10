@@ -43,7 +43,7 @@ export default function HomePage() {
       {/* Cyber Hero Banner */}
       <div 
         style={{ 
-          padding: '3.5rem 2rem', 
+          padding: 'clamp(1.75rem, 5vw, 3.5rem) clamp(1rem, 4vw, 2rem)', 
           textAlign: 'center', 
           marginBottom: '3rem', 
           background: 'linear-gradient(180deg, #0f172a 0%, #080c16 100%)', 
@@ -57,7 +57,7 @@ export default function HomePage() {
           <Zap size={14} /> CYBER REGEX ENGINE v2.0
         </div>
 
-        <h1 className="page-title-neon" style={{ fontSize: '3rem', marginBottom: '1.2rem' }}>
+        <h1 className="page-title-neon" style={{ fontSize: 'clamp(1.65rem, 5.8vw, 3rem)', marginBottom: '1.2rem', wordBreak: 'break-word' }}>
           REGULATED EXPRESSION <br />
           <span style={{ color: 'var(--neon-pink)', textShadow: '0 0 15px rgba(236, 72, 153, 0.8)' }}>
             CHALLENGE MATRIX
@@ -117,8 +117,8 @@ export default function HomePage() {
       {/* Featured Riddles Cyber Showcase */}
       {featuredRiddles.length > 0 && (
         <div>
-          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '1.8rem' }}>
-            <h2 className="page-title-neon" style={{ fontSize: '1.8rem' }}>SFIDE IN EVIDENZA</h2>
+          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '0.75rem', marginBottom: '1.8rem' }}>
+            <h2 className="page-title-neon" style={{ fontSize: 'clamp(1.35rem, 4.5vw, 1.8rem)' }}>SFIDE IN EVIDENZA</h2>
             <Link to="/riddles" style={{ color: 'var(--neon-cyan)', fontWeight: 800, fontFamily: 'var(--font-hud)', display: 'flex', alignItems: 'center', gap: '0.4rem' }}>
               VEDI TUTTE ({stats.riddlesCount}) <ArrowRight size={16} />
             </Link>
