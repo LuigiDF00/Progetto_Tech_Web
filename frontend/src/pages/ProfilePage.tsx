@@ -87,9 +87,9 @@ export default function ProfilePage() {
   return (
     <div style={{ maxWidth: '950px', margin: '0 auto' }}>
       {/* Cyber Profile Header */}
-      <div className="cyber-stat-card" style={{ marginBottom: '2.5rem', padding: '2rem', border: '2px solid var(--neon-purple)' }}>
-        <div style={{ display: 'flex', alignItems: 'center', gap: '1.8rem', flexWrap: 'wrap' }}>
-          <div className="avatar-pixel-frame" style={{ width: '96px', height: '96px', borderWidth: '3px' }}>
+      <div className="cyber-stat-card" style={{ marginBottom: '2.5rem', padding: 'clamp(1.2rem, 3.5vw, 2rem)', border: '2px solid var(--neon-purple)' }}>
+        <div style={{ display: 'flex', alignItems: 'center', gap: '1.5rem', flexWrap: 'wrap' }}>
+          <div className="avatar-pixel-frame" style={{ width: '96px', height: '96px', borderWidth: '3px', flexShrink: 0 }}>
             {previewUrl || (profileStats && profileStats.avatar_url) || user.avatar_url ? (
               <img
                 src={previewUrl || (profileStats && profileStats.avatar_url) || user.avatar_url || ''}
@@ -103,14 +103,14 @@ export default function ProfilePage() {
             )}
           </div>
 
-          <div>
+          <div style={{ minWidth: 0 }}>
             <div className="hud-tag hud-tag-purple" style={{ marginBottom: '0.4rem' }}>
               <Shield size={12} /> OPERATORE DI RETE
             </div>
-            <h1 className="page-title-neon" style={{ fontSize: '2.4rem' }}>
+            <h1 className="page-title-neon" style={{ fontSize: 'clamp(1.5rem, 5.5vw, 2.4rem)', wordBreak: 'break-word' }}>
               {user.username}
             </h1>
-            <p style={{ color: 'var(--text-muted)', fontSize: '1rem', marginTop: '0.2rem' }}>
+            <p style={{ color: 'var(--text-muted)', fontSize: '1rem', marginTop: '0.2rem', wordBreak: 'break-word' }}>
               @{user.username} • {user.email}
             </p>
           </div>
@@ -119,7 +119,7 @@ export default function ProfilePage() {
 
       <div className="grid-2" style={{ marginBottom: '2rem' }}>
         {/* Avatar Upload Console */}
-        <div className="cyber-stat-card" style={{ padding: '1.8rem' }}>
+        <div className="cyber-stat-card" style={{ padding: 'clamp(1.1rem, 3.5vw, 1.8rem)' }}>
           <h2 style={{ fontSize: '1.25rem', fontWeight: 800, marginBottom: '1.2rem', display: 'flex', alignItems: 'center', gap: '0.6rem', color: '#ffffff' }}>
             <Upload size={20} style={{ color: 'var(--neon-cyan)' }} /> CARICA AVATAR CYBERWARE
           </h2>
@@ -161,7 +161,7 @@ export default function ProfilePage() {
         </div>
 
         {/* HUD Statistics Dashboard */}
-        <div className="cyber-stat-card" style={{ padding: '1.8rem' }}>
+        <div className="cyber-stat-card" style={{ padding: 'clamp(1.1rem, 3.5vw, 1.8rem)' }}>
           <h2 style={{ fontSize: '1.25rem', fontWeight: 800, marginBottom: '1.4rem', display: 'flex', alignItems: 'center', gap: '0.6rem', color: '#ffffff' }}>
             <Trophy size={20} style={{ color: 'var(--neon-gold)' }} /> STATISTICHE UTENTE HUD
           </h2>

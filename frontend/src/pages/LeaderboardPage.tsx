@@ -34,7 +34,7 @@ export default function LeaderboardPage() {
         <div className="hud-tag hud-tag-gold" style={{ marginBottom: '0.8rem' }}>
           <Trophy size={14} /> HALL OF FAME // GLOBAL HIGH SCORES
         </div>
-        <h1 className="page-title-neon" style={{ fontSize: '2.6rem', color: '#ffffff' }}>CLASSIFICA GIOCATORI</h1>
+        <h1 className="page-title-neon" style={{ fontSize: 'clamp(1.6rem, 5.8vw, 2.6rem)', color: '#ffffff' }}>CLASSIFICA GIOCATORI</h1>
         <p style={{ color: 'var(--text-muted)', fontSize: '1rem', maxWidth: '650px', margin: '0.4rem auto 0' }}>
           I migliori risolutori di enigmi regolati ordinati per numero di enigmi risolti con successo e minore media tentativi.
         </p>
@@ -107,11 +107,12 @@ export default function LeaderboardPage() {
           )}
 
           {/* Full High Scores Arcade Table */}
-          <div className="cyber-stat-card" style={{ padding: '1.2rem' }}>
+          <div className="cyber-stat-card" style={{ padding: 'clamp(0.75rem, 2.5vw, 1.2rem)' }}>
+            <div className="table-responsive">
             <table className="cyber-table">
               <thead>
                 <tr>
-                  <th style={{ width: '100px' }}>RANK</th>
+                  <th style={{ width: '72px' }}>RANK</th>
                   <th>GIOCATORE</th>
                   <th style={{ textAlign: 'center' }}>ENIGMI RISOLTI</th>
                   <th style={{ textAlign: 'center' }}>TENTATIVI MEDI</th>
@@ -157,6 +158,7 @@ export default function LeaderboardPage() {
                 })}
               </tbody>
             </table>
+            </div>
           </div>
         </>
       )}

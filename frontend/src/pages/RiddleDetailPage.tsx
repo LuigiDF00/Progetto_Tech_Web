@@ -81,13 +81,13 @@ export default function RiddleDetailPage() {
       </Link>
 
       {/* Cyber Header Card */}
-      <div className="cyber-stat-card" style={{ marginBottom: '2rem', padding: '2rem' }}>
+      <div className="cyber-stat-card" style={{ marginBottom: '2rem', padding: 'clamp(1.15rem, 3.5vw, 2rem)' }}>
         <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', flexWrap: 'wrap', gap: '1rem', marginBottom: '1rem' }}>
           <div>
             <div className="hud-tag hud-tag-cyan" style={{ marginBottom: '0.5rem' }}>
               <ShieldCheck size={14} /> ENIGMA #{riddle.id}
             </div>
-            <h1 className="page-title-neon" style={{ fontSize: '2.2rem', margin: '0.3rem 0' }}>{riddle.title}</h1>
+            <h1 className="page-title-neon" style={{ fontSize: 'clamp(1.45rem, 5.2vw, 2.2rem)', margin: '0.3rem 0', wordBreak: 'break-word' }}>{riddle.title}</h1>
             <p style={{ color: 'var(--text-muted)', fontSize: '0.88rem' }}>
               AUTORE: <strong style={{ color: 'var(--neon-cyan)' }}>{riddle.author_name}</strong> • DATA: {new Date(riddle.created_at).toLocaleDateString('it-IT')}
             </p>
@@ -131,7 +131,7 @@ export default function RiddleDetailPage() {
       </div>
 
       {/* Cyber Hacking Console Input */}
-      <div className="cyber-stat-card" style={{ marginBottom: '2rem', padding: '2rem', border: '2px solid var(--neon-pink)' }}>
+      <div className="cyber-stat-card" style={{ marginBottom: '2rem', padding: 'clamp(1.15rem, 3.5vw, 2rem)', border: '2px solid var(--neon-pink)' }}>
         <h2 style={{ fontSize: '1.35rem', fontWeight: 800, marginBottom: '1.2rem', display: 'flex', alignItems: 'center', gap: '0.6rem', color: '#ffffff' }}>
           <Terminal size={24} style={{ color: 'var(--neon-pink)' }} /> CONSOLE INSERIMENTO REGEX
         </h2>
@@ -151,7 +151,7 @@ export default function RiddleDetailPage() {
                 <input
                   type="text"
                   className="form-control code-input"
-                  style={{ flex: 1, minWidth: '280px', borderColor: 'var(--neon-pink)', background: '#050811' }}
+                  style={{ flex: '1 1 220px', minWidth: 0, borderColor: 'var(--neon-pink)', background: '#050811' }}
                   placeholder="es. ^[0-9]{4}$"
                   value={proposedRegex}
                   onChange={(e) => setProposedRegex(e.target.value)}
@@ -252,11 +252,11 @@ export default function RiddleDetailPage() {
                     gap: '0.75rem' 
                   }}
                 >
-                  <code style={{ fontFamily: 'var(--font-mono)', fontSize: '1.05rem', color: 'var(--neon-cyan)' }}>
+                  <code style={{ fontFamily: 'var(--font-mono)', fontSize: '1.05rem', color: 'var(--neon-cyan)', wordBreak: 'break-all' }}>
                     {att.proposed_regex}
                   </code>
 
-                  <div style={{ display: 'flex', alignItems: 'center', gap: '1.2rem' }}>
+                  <div style={{ display: 'flex', alignItems: 'center', flexWrap: 'wrap', gap: '0.85rem' }}>
                     <span style={{ fontSize: '0.85rem', color: 'var(--neon-green)', fontWeight: 700 }}>
                       POS: {att.pos_passed_count}/{att.total_pos_count}
                     </span>

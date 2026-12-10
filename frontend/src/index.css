@@ -6,6 +6,7 @@
   --border-color: rgba(255, 255, 255, 0.1);
 
   --neon-cyan: #00f0ff;
+  --primary: #00f0ff;
   --neon-pink: #ec4899;
   --neon-blue: #3b82f6;
   --neon-green: #10b981;
@@ -92,10 +93,44 @@ button, input, textarea, select {
 .navbar-container {
   max-width: 1240px;
   margin: 0 auto;
-  padding: 1.1rem 1.5rem;
+  padding: 1rem 1.5rem;
   display: flex;
   align-items: center;
   justify-content: space-between;
+  gap: 1.5rem;
+  flex-wrap: wrap;
+}
+
+.navbar-collapse {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1.5rem;
+}
+
+.navbar-toggle {
+  display: none;
+  align-items: center;
+  justify-content: center;
+  width: 42px;
+  height: 42px;
+  border-radius: var(--radius-sm);
+  border: 1px solid rgba(0, 240, 255, 0.5);
+  background: rgba(0, 240, 255, 0.08);
+  color: var(--neon-cyan);
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.navbar-toggle:hover {
+  background: rgba(0, 240, 255, 0.18);
+  box-shadow: 0 0 12px rgba(0, 240, 255, 0.4);
+}
+
+.navbar-auth-actions {
+  display: flex;
+  gap: 0.6rem;
 }
 
 .brand-logo {
@@ -130,6 +165,7 @@ button, input, textarea, select {
   align-items: center;
   gap: 2.2rem;
   list-style: none;
+  margin: 0 auto;
 }
 
 .nav-link {
@@ -409,6 +445,16 @@ button, input, textarea, select {
   box-shadow: 0 0 28px rgba(168, 85, 247, 0.5), inset 0 0 20px rgba(168, 85, 247, 0.08);
 }
 
+/* Tier Standard / Cyan */
+.riddle-card.tier-standard {
+  border-color: rgba(0, 240, 255, 0.45);
+  box-shadow: 0 0 16px rgba(0, 240, 255, 0.18), inset 0 0 12px rgba(0, 240, 255, 0.04);
+}
+.riddle-card.tier-standard:hover {
+  border-color: var(--neon-cyan);
+  box-shadow: 0 0 24px rgba(0, 240, 255, 0.4), inset 0 0 18px rgba(0, 240, 255, 0.08);
+}
+
 /* Top Badge Notch attached to Card Border */
 .card-tier-badge {
   position: absolute;
@@ -502,6 +548,12 @@ button, input, textarea, select {
   color: #c084fc;
 }
 
+.card-example-box.standard-bg {
+  background: #061826;
+  border: 1px solid rgba(0, 240, 255, 0.25);
+  color: var(--neon-cyan);
+}
+
 .card-example-box .example-label {
   color: #64748b;
   font-size: 0.78rem;
@@ -578,6 +630,15 @@ button, input, textarea, select {
   box-shadow: 0 0 20px rgba(168, 85, 247, 0.7);
 }
 
+.card-btn-standard {
+  border-color: var(--neon-cyan);
+  box-shadow: 0 0 12px rgba(0, 240, 255, 0.35), inset 0 0 8px rgba(0, 240, 255, 0.12);
+}
+.card-btn-standard:hover {
+  background: rgba(0, 240, 255, 0.18);
+  box-shadow: 0 0 20px rgba(0, 240, 255, 0.65);
+}
+
 /* Glass Card Fallback & Legacy compatibility */
 .glass-card {
   background: var(--bg-card);
@@ -641,6 +702,8 @@ button, input, textarea, select {
 .modal-container {
   width: 100%;
   max-width: 480px;
+  max-height: 90vh;
+  overflow-y: auto;
   background: #0d1425;
   border: 1px solid var(--neon-cyan);
   box-shadow: 0 0 25px rgba(0, 240, 255, 0.2);
@@ -885,6 +948,41 @@ button, input, textarea, select {
   color: var(--neon-gold);
 }
 
+.hud-tag-purple {
+  background: rgba(168, 85, 247, 0.14);
+  border: 1px solid var(--neon-purple);
+  color: #d8b4fe;
+}
+
+/* Responsive Utility Grids & Wrappers */
+.grid-2 {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 1.5rem;
+}
+
+.grid-3 {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 1.5rem;
+}
+
+.grid-span-2 {
+  grid-column: span 2;
+}
+
+.table-responsive {
+  width: 100%;
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
+}
+
+.cyber-stat-card,
+.riddle-card,
+.crt-terminal {
+  min-width: 0;
+}
+
 /* Cyber Table */
 .cyber-table {
   width: 100%;
@@ -954,125 +1052,128 @@ button, input, textarea, select {
   box-shadow: 0 0 10px rgba(236, 72, 153, 0.6);
 }
 
-/* Responsive grid */
+/* Responsive Layout Breakpoints */
 @media (max-width: 992px) {
-  .cards-grid {
-    grid-template-columns: repeat(2, 1fr);
+  .cards-grid,
+  .grid-3 {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
   }
+
   .podium-grid {
     grid-template-columns: 1fr;
     align-items: stretch;
   }
+
   .podium-card-gold {
     transform: none;
   }
 }
 
-@media (max-width: 640px) {
-  .cards-grid {
-    grid-template-columns: 1fr;
+@media (max-width: 900px) {
+  .navbar-container {
+    padding: 0.85rem 1rem;
+  }
+
+  .navbar-toggle {
+    display: inline-flex;
+  }
+
+  .navbar-collapse {
+    display: none;
+    flex-basis: 100%;
+    flex-direction: column;
+    align-items: stretch;
+    gap: 1.1rem;
+    padding-top: 1rem;
+    margin-top: 0.25rem;
+    border-top: 1px solid rgba(0, 240, 255, 0.2);
+  }
+
+  .navbar-collapse.open {
+    display: flex;
   }
 
   .nav-links {
-    gap: 1rem;
+    flex-direction: column;
+    align-items: stretch;
+    gap: 0.5rem;
+    margin: 0;
   }
 
-  .nav-link span {
+  .nav-link {
+    padding: 0.65rem 0.75rem;
+    border-radius: var(--radius-sm);
+    background: rgba(255, 255, 255, 0.03);
+  }
+
+  .nav-link.active::after {
     display: none;
   }
 
-  .page-title-neon {
-    font-size: 1.8rem;
+  .nav-link.active {
+    background: rgba(0, 240, 255, 0.12);
+    border: 1px solid rgba(0, 240, 255, 0.35);
+  }
+
+  .user-menu {
+    width: 100%;
+    padding-top: 0.75rem;
+    border-top: 1px solid rgba(255, 255, 255, 0.08);
+  }
+
+  .user-profile-badge,
+  .navbar-auth-actions {
+    width: 100%;
+    justify-content: space-between;
+  }
+
+  .navbar-auth-actions .btn {
+    flex: 1;
   }
 }
 
-<<<<<<< HEAD
-/* Neon Styles */
-.neon-text {
-  color: #fff;
-  font-weight: 900;
-  text-shadow: 0 0 5px #fff, 0 0 10px #fff, 0 0 20px #0ea5e9, 0 0 40px #0ea5e9, 0 0 80px #0ea5e9;
+@media (max-width: 768px) {
+  .grid-2 {
+    grid-template-columns: 1fr;
+  }
+
+  .grid-span-2 {
+    grid-column: span 1;
+  }
+
+  .main-content {
+    padding: 1.5rem 1rem;
+  }
+
+  .page-title-neon {
+    font-size: clamp(1.6rem, 6vw, 2.2rem);
+    letter-spacing: 1px;
+  }
 }
 
-.btn-neon {
-  background: transparent !important;
-  border-width: 2px !important;
-  border-style: solid !important;
-  color: #fff !important;
-  font-weight: 700;
-  text-transform: uppercase;
-  letter-spacing: 1px;
-  border-radius: var(--radius-sm);
-  transition: all 0.2s ease;
-}
+@media (max-width: 640px) {
+  .cards-grid,
+  .grid-3 {
+    grid-template-columns: 1fr;
+  }
 
-.btn-neon:hover {
-  background: rgba(255, 255, 255, 0.1) !important;
-  transform: translateY(-2px);
-}
+  .modal-overlay {
+    padding: 1rem;
+  }
 
-.btn-neon-pink {
-  border-color: #ec4899 !important;
-  box-shadow: 0 0 12px rgba(236, 72, 153, 0.6), inset 0 0 8px rgba(236, 72, 153, 0.4) !important;
-}
+  .modal-container {
+    padding: 1.4rem;
+  }
 
-.btn-neon-cyan {
-  border-color: #06b6d4 !important;
-  box-shadow: 0 0 12px rgba(6, 182, 212, 0.6), inset 0 0 8px rgba(6, 182, 212, 0.4) !important;
-}
+  .cyber-table th,
+  .cyber-table td {
+    padding: 0.7rem 0.65rem;
+    font-size: 0.85rem;
+  }
 
-.btn-neon-green {
-  border-color: #10b981 !important;
-  box-shadow: 0 0 12px rgba(16, 185, 129, 0.6), inset 0 0 8px rgba(16, 185, 129, 0.4) !important;
+  .crt-terminal-header {
+    flex-wrap: wrap;
+    gap: 0.35rem;
+    font-size: 0.72rem;
+  }
 }
-
-.btn-neon-purple {
-  border-color: #a855f7 !important;
-  box-shadow: 0 0 12px rgba(168, 85, 247, 0.6), inset 0 0 8px rgba(168, 85, 247, 0.4) !important;
-}
-
-.btn-neon-blue {
-  border-color: #3b82f6 !important;
-  box-shadow: 0 0 12px rgba(59, 130, 246, 0.6), inset 0 0 8px rgba(59, 130, 246, 0.4) !important;
-}
-
-.btn-neon-yellow {
-  border-color: #eab308 !important;
-  box-shadow: 0 0 12px rgba(234, 179, 8, 0.6), inset 0 0 8px rgba(234, 179, 8, 0.4) !important;
-}
-
-.btn-neon-silver {
-  border-color: #cbd5e1 !important;
-  box-shadow: 0 0 12px rgba(203, 213, 225, 0.6), inset 0 0 8px rgba(203, 213, 225, 0.4) !important;
-  color: #f8fafc !important;
-}
-
-.btn-neon-bronze {
-  border-color: #d97706 !important;
-  box-shadow: 0 0 12px rgba(217, 119, 6, 0.6), inset 0 0 8px rgba(217, 119, 6, 0.4) !important;
-}
-
-/* Neon Cards */
-.neon-card {
-  background: transparent !important;
-  backdrop-filter: none !important;
-  -webkit-backdrop-filter: none !important;
-}
-
-/* Legend-like rank badge overlapping border */
-.neon-rank-badge {
-  position: absolute;
-  top: -12px;
-  left: 16px;
-  background: var(--bg-dark); /* match page background */
-  padding: 0 8px;
-  font-weight: 800;
-  font-size: 0.85rem;
-  letter-spacing: 1px;
-  display: flex;
-  align-items: center;
-  gap: 0.4rem;
-  text-transform: uppercase;
-}
-=======
->>>>>>> 9d0468b4e98c5fb5652f6d283a2d65de9c327116

@@ -93,11 +93,11 @@ export default function CreateRiddlePage() {
   return (
     <div style={{ maxWidth: '900px', margin: '0 auto' }}>
       {/* Page Header */}
-      <div className="cyber-stat-card" style={{ marginBottom: '2rem', padding: '2rem', border: '2px solid var(--neon-cyan)' }}>
+      <div className="cyber-stat-card" style={{ marginBottom: '2rem', padding: 'clamp(1.15rem, 3.5vw, 2rem)', border: '2px solid var(--neon-cyan)' }}>
         <div className="hud-tag hud-tag-cyan" style={{ marginBottom: '0.5rem' }}>
           <Sparkles size={14} /> SYSTEM PROTOCOL // CREATOR WIZARD
         </div>
-        <h1 className="page-title-neon" style={{ fontSize: '2.4rem' }}>CREA UN NUOVO ENIGMA</h1>
+        <h1 className="page-title-neon" style={{ fontSize: 'clamp(1.5rem, 5.5vw, 2.4rem)' }}>CREA UN NUOVO ENIGMA</h1>
         <p style={{ color: 'var(--text-muted)', marginTop: '0.4rem' }}>
           Definisci la tua Regex segreta, gli esempi pubblici e fino a 10 stringhe di controllo segrete usate dal server per validare le soluzioni degli altri utenti.
         </p>
@@ -111,7 +111,7 @@ export default function CreateRiddlePage() {
 
       <form onSubmit={handleSubmit}>
         {/* Step 1: Info Generali */}
-        <div className="cyber-stat-card" style={{ marginBottom: '1.5rem', padding: '1.8rem' }}>
+        <div className="cyber-stat-card" style={{ marginBottom: '1.5rem', padding: 'clamp(1.1rem, 3.5vw, 1.8rem)' }}>
           <h2 style={{ fontSize: '1.3rem', fontWeight: 800, marginBottom: '1.2rem', color: '#ffffff', borderBottom: '1px solid var(--border-color)', paddingBottom: '0.5rem' }}>
             1. INFORMAZIONI GENERALI &amp; ESEMPI PUBBLICI
           </h2>
@@ -192,7 +192,7 @@ export default function CreateRiddlePage() {
         </div>
 
         {/* Step 2: Stringhe di Controllo Segrete */}
-        <div className="cyber-stat-card" style={{ marginBottom: '2rem', padding: '1.8rem' }}>
+        <div className="cyber-stat-card" style={{ marginBottom: '2rem', padding: 'clamp(1.1rem, 3.5vw, 1.8rem)' }}>
           <h2 style={{ fontSize: '1.3rem', fontWeight: 800, marginBottom: '0.5rem', display: 'flex', alignItems: 'center', gap: '0.6rem', color: '#ffffff', borderBottom: '1px solid var(--border-color)', paddingBottom: '0.5rem' }}>
             <ShieldCheck size={22} style={{ color: 'var(--neon-purple)' }} /> 2. VETTORI DI CONTROLLO SEGRETI (MAX 10 CIASCUNO)
           </h2>
@@ -203,7 +203,7 @@ export default function CreateRiddlePage() {
           <div className="grid-2">
             {/* Positive strings bank */}
             <div className="crt-terminal crt-terminal-pos" style={{ padding: '1rem' }}>
-              <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '1rem' }}>
+              <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '0.5rem', marginBottom: '1rem' }}>
                 <span style={{ fontWeight: 800, color: 'var(--neon-green)', fontFamily: 'var(--font-hud)', fontSize: '0.85rem' }}>
                   STRINGHE POSITIVE ({controlPosStrings.length}/10)
                 </span>
@@ -219,7 +219,7 @@ export default function CreateRiddlePage() {
                   <input
                     type="text"
                     className="form-control code-input"
-                    style={{ background: '#020d09', borderColor: 'var(--neon-green)' }}
+                    style={{ background: '#020d09', borderColor: 'var(--neon-green)', minWidth: 0, flex: 1 }}
                     placeholder={`Positiva #${idx + 1}`}
                     value={val}
                     onChange={(e) => handlePosChange(idx, e.target.value)}
@@ -236,7 +236,7 @@ export default function CreateRiddlePage() {
 
             {/* Negative strings bank */}
             <div className="crt-terminal crt-terminal-neg" style={{ padding: '1rem' }}>
-              <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '1rem' }}>
+              <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '0.5rem', marginBottom: '1rem' }}>
                 <span style={{ fontWeight: 800, color: 'var(--neon-pink)', fontFamily: 'var(--font-hud)', fontSize: '0.85rem' }}>
                   STRINGHE NEGATIVE ({controlNegStrings.length}/10)
                 </span>
@@ -252,7 +252,7 @@ export default function CreateRiddlePage() {
                   <input
                     type="text"
                     className="form-control code-input"
-                    style={{ background: '#0e030a', borderColor: 'var(--neon-pink)' }}
+                    style={{ background: '#0e030a', borderColor: 'var(--neon-pink)', minWidth: 0, flex: 1 }}
                     placeholder={`Negativa #${idx + 1}`}
                     value={val}
                     onChange={(e) => handleNegChange(idx, e.target.value)}
