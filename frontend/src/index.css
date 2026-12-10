@@ -93,10 +93,44 @@ button, input, textarea, select {
 .navbar-container {
   max-width: 1240px;
   margin: 0 auto;
-  padding: 1.1rem 1.5rem;
+  padding: 1rem 1.5rem;
   display: flex;
   align-items: center;
   justify-content: space-between;
+  gap: 1.5rem;
+  flex-wrap: wrap;
+}
+
+.navbar-collapse {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1.5rem;
+}
+
+.navbar-toggle {
+  display: none;
+  align-items: center;
+  justify-content: center;
+  width: 42px;
+  height: 42px;
+  border-radius: var(--radius-sm);
+  border: 1px solid rgba(0, 240, 255, 0.5);
+  background: rgba(0, 240, 255, 0.08);
+  color: var(--neon-cyan);
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.navbar-toggle:hover {
+  background: rgba(0, 240, 255, 0.18);
+  box-shadow: 0 0 12px rgba(0, 240, 255, 0.4);
+}
+
+.navbar-auth-actions {
+  display: flex;
+  gap: 0.6rem;
 }
 
 .brand-logo {
@@ -131,6 +165,7 @@ button, input, textarea, select {
   align-items: center;
   gap: 2.2rem;
   list-style: none;
+  margin: 0 auto;
 }
 
 .nav-link {
@@ -1031,6 +1066,69 @@ button, input, textarea, select {
 
   .podium-card-gold {
     transform: none;
+  }
+}
+
+@media (max-width: 900px) {
+  .navbar-container {
+    padding: 0.85rem 1rem;
+  }
+
+  .navbar-toggle {
+    display: inline-flex;
+  }
+
+  .navbar-collapse {
+    display: none;
+    flex-basis: 100%;
+    flex-direction: column;
+    align-items: stretch;
+    gap: 1.1rem;
+    padding-top: 1rem;
+    margin-top: 0.25rem;
+    border-top: 1px solid rgba(0, 240, 255, 0.2);
+  }
+
+  .navbar-collapse.open {
+    display: flex;
+  }
+
+  .nav-links {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 0.5rem;
+    margin: 0;
+  }
+
+  .nav-link {
+    padding: 0.65rem 0.75rem;
+    border-radius: var(--radius-sm);
+    background: rgba(255, 255, 255, 0.03);
+  }
+
+  .nav-link.active::after {
+    display: none;
+  }
+
+  .nav-link.active {
+    background: rgba(0, 240, 255, 0.12);
+    border: 1px solid rgba(0, 240, 255, 0.35);
+  }
+
+  .user-menu {
+    width: 100%;
+    padding-top: 0.75rem;
+    border-top: 1px solid rgba(255, 255, 255, 0.08);
+  }
+
+  .user-profile-badge,
+  .navbar-auth-actions {
+    width: 100%;
+    justify-content: space-between;
+  }
+
+  .navbar-auth-actions .btn {
+    flex: 1;
   }
 }
 
