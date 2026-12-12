@@ -156,6 +156,9 @@ describe('RegexRiddle REST API & E2E Tests (Sequelize TypeScript)', () => {
 
     expect(res.statusCode).toEqual(200);
     expect(res.body.result.is_solved).toBe(false);
+    expect(res.body.result.pos_passed_count).toEqual(3);
+    expect(res.body.result.neg_passed_count).toEqual(2);
+    expect(res.body.result.neg_matched_count).toEqual(2);
   });
 
   test('12. POST /api/riddles/:id/attempt da altro utente con regex corretta deve risolvere l\'enigma', async () => {
@@ -170,6 +173,7 @@ describe('RegexRiddle REST API & E2E Tests (Sequelize TypeScript)', () => {
     expect(res.body.result.is_solved).toBe(true);
     expect(res.body.result.pos_passed_count).toEqual(3);
     expect(res.body.result.neg_passed_count).toEqual(4);
+    expect(res.body.result.neg_matched_count).toEqual(0);
   });
 
   test('13. GET /api/leaderboard deve escludere utenti con 0 risolti e calcolare la media corretta', async () => {
