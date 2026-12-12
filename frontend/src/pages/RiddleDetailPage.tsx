@@ -226,8 +226,8 @@ export default function RiddleDetailPage() {
             <div className="grid-2" style={{ marginTop: '1rem' }}>
               {/* Positive progress */}
               <div>
-                <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: '0.85rem', fontWeight: 700, color: 'var(--neon-green)' }}>
-                  <span>CONTROLLI POSITIVI</span>
+                <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: '0.85rem', fontWeight: 700, color: 'var(--neon-green)', gap: '0.5rem' }}>
+                  <span>POSITIVI SUPERATI (soddisfatti)</span>
                   <span>{attemptFeedback.result.pos_passed_count} / {attemptFeedback.result.total_pos_count}</span>
                 </div>
                 <div className="cyber-progress-track">
@@ -236,21 +236,36 @@ export default function RiddleDetailPage() {
                     style={{ width: `${(attemptFeedback.result.pos_passed_count / Math.max(1, attemptFeedback.result.total_pos_count)) * 100}%` }}
                   />
                 </div>
+                <div style={{ marginTop: '0.4rem', fontSize: '0.78rem', color: 'var(--text-muted)' }}>
+                  Soddisfatte dalla regex: <strong style={{ color: 'var(--neon-green)' }}>{attemptFeedback.result.pos_passed_count}</strong> su {attemptFeedback.result.total_pos_count} (obiettivo: {attemptFeedback.result.total_pos_count})
+                </div>
               </div>
 
               {/* Negative progress */}
-              <div>
-                <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: '0.85rem', fontWeight: 700, color: 'var(--neon-pink)' }}>
-                  <span>CONTROLLI NEGATIVI</span>
-                  <span>{attemptFeedback.result.neg_passed_count} / {attemptFeedback.result.total_neg_count}</span>
-                </div>
-                <div className="cyber-progress-track">
-                  <div 
-                    className="cyber-progress-fill cyber-progress-fill-neg" 
-                    style={{ width: `${(attemptFeedback.result.neg_passed_count / Math.max(1, attemptFeedback.result.total_neg_count)) * 100}%` }}
-                  />
-                </div>
-              </div>
+              {(() => {
+                const negMatched = attemptFeedback.result.neg_matched_count ?? (attemptFeedback.result.total_neg_count - attemptFeedback.result.neg_passed_count);
+                return (
+                  <div>
+                    <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: '0.85rem', fontWeight: 700, color: 'var(--neon-pink)', gap: '0.5rem' }}>
+                      <span>NEGATIVI SUPERATI (scartati)</span>
+                      <span>{attemptFeedback.result.neg_passed_count} / {attemptFeedback.result.total_neg_count}</span>
+                    </div>
+                    <div className="cyber-progress-track">
+                      <div 
+                        className="cyber-progress-fill cyber-progress-fill-neg" 
+                        style={{ width: `${(attemptFeedback.result.neg_passed_count / Math.max(1, attemptFeedback.result.total_neg_count)) * 100}%` }}
+                      />
+                    </div>
+                    <div style={{ marginTop: '0.4rem', fontSize: '0.78rem', color: 'var(--text-muted)' }}>
+                      Soddisfatte (matchate) dalla regex:{' '}
+                      <strong style={{ color: negMatched === 0 ? 'var(--neon-green)' : 'var(--neon-pink)' }}>
+                        {negMatched}
+                      </strong>{' '}
+                      su {attemptFeedback.result.total_neg_count} (obiettivo: 0)
+                    </div>
+                  </div>
+                );
+              })()}
             </div>
           </div>
         )}
@@ -266,6 +281,7 @@ export default function RiddleDetailPage() {
           <div style={{ display: 'flex', flexDirection: 'column', gap: '0.75rem' }}>
             {attempts.map((att, idx) => {
               const solved = Number(att.is_solved) === 1 || att.is_solved === true;
+              const negMatched = att.neg_matched_count ?? (att.total_neg_count - att.neg_passed_count);
               return (
                 <div 
                   key={idx} 
@@ -287,10 +303,10 @@ export default function RiddleDetailPage() {
 
                   <div style={{ display: 'flex', alignItems: 'center', flexWrap: 'wrap', gap: '0.85rem' }}>
                     <span style={{ fontSize: '0.85rem', color: 'var(--neon-green)', fontWeight: 700 }}>
-                      POS: {att.pos_passed_count}/{att.total_pos_count}
+                      POS soddisfatti: {att.pos_passed_count}/{att.total_pos_count}
                     </span>
                     <span style={{ fontSize: '0.85rem', color: 'var(--neon-pink)', fontWeight: 700 }}>
-                      NEG: {att.neg_passed_count}/{att.total_neg_count}
+                      NEG scartati: {att.neg_passed_count}/{att.total_neg_count} (matchati: {negMatched})
                     </span>
                     {solved ? (
                       <span className="hud-tag hud-tag-green">SOLVED</span>

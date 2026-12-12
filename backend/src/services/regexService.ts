@@ -8,6 +8,7 @@ export interface EvaluationResult {
   posPassedCount: number;
   totalPosCount: number;
   negPassedCount: number;
+  negMatchedCount: number;
   totalNegCount: number;
 }
 
@@ -61,6 +62,7 @@ export function evaluateAttempt(proposedRegexPattern: string, controlStrings: Co
     posPassedCount,
     totalPosCount: posStrings.length,
     negPassedCount,
+    negMatchedCount: negStrings.length - negPassedCount,
     totalNegCount: negStrings.length
   };
 }

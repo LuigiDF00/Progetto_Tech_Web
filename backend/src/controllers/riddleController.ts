@@ -186,6 +186,7 @@ export async function getRiddleById(req: Request, res: Response, next: NextFunct
         pos_passed_count: a.pos_passed_count,
         total_pos_count: a.total_pos_count,
         neg_passed_count: a.neg_passed_count,
+        neg_matched_count: a.total_neg_count - a.neg_passed_count,
         total_neg_count: a.total_neg_count,
         is_solved: a.is_solved,
         created_at: a.created_at
@@ -271,6 +272,7 @@ export async function submitAttempt(req: Request, res: Response, next: NextFunct
         pos_passed_count: evalResult.posPassedCount,
         total_pos_count: evalResult.totalPosCount,
         neg_passed_count: evalResult.negPassedCount,
+        neg_matched_count: evalResult.negMatchedCount,
         total_neg_count: evalResult.totalNegCount,
         is_solved: evalResult.isSolved
       }
