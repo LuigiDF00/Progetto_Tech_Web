@@ -7,7 +7,7 @@ export interface AuthContextType {
   token: string | null;
   loading: boolean;
   login: (emailOrUsername: string, password: string) => Promise<any>;
-  register: (userData: { username: string; email: string; password: string }) => Promise<any>;
+  register: (userData: { username: string; email: string; password: string; first_name?: string; last_name?: string }) => Promise<any>;
   logout: () => void;
   updateUserProfile: (updatedUser: Partial<User>) => void;
 }
@@ -51,7 +51,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     return data;
   };
 
-  const register = async (userData: { username: string; email: string; password: string }) => {
+  const register = async (userData: { username: string; email: string; password: string; first_name?: string; last_name?: string }) => {
     const data = await api.register(userData);
     localStorage.setItem('token', data.token);
     setToken(data.token);

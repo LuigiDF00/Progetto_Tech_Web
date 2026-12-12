@@ -2,6 +2,9 @@ export interface User {
   id: number;
   username: string;
   email: string;
+  first_name?: string | null;
+  last_name?: string | null;
+  bio?: string | null;
   avatar_url?: string | null;
   created_at?: string;
   riddles_solved?: number;

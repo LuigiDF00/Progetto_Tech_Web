@@ -18,18 +18,22 @@ describe('RegexRiddle REST API & E2E Tests (Sequelize TypeScript)', () => {
     expect(res.body).toHaveProperty('status', 'ok');
   });
 
-  test('2. POST /api/auth/register deve registrare un nuovo utente', async () => {
+  test('2. POST /api/auth/register deve registrare un nuovo utente con nome e cognome', async () => {
     const res = await request(app)
       .post('/api/auth/register')
       .send({
         username: 'mario_dev',
         email: 'mario@test.it',
+        first_name: 'Mario',
+        last_name: 'Rossi',
         password: 'password123'
       });
 
     expect(res.statusCode).toEqual(201);
     expect(res.body).toHaveProperty('token');
     expect(res.body.user).toHaveProperty('username', 'mario_dev');
+    expect(res.body.user).toHaveProperty('first_name', 'Mario');
+    expect(res.body.user).toHaveProperty('last_name', 'Rossi');
 
     userToken = res.body.token;
     userId = res.body.user.id;
@@ -78,6 +82,31 @@ describe('RegexRiddle REST API & E2E Tests (Sequelize TypeScript)', () => {
 
     expect(res.statusCode).toEqual(200);
     expect(res.body.user).toHaveProperty('username', 'mario_dev');
+    expect(res.body.user).toHaveProperty('first_name', 'Mario');
+    expect(res.body.user).toHaveProperty('last_name', 'Rossi');
+  });
+
+  test('6b. PUT /api/users/profile deve aggiornare nome, cognome e bio e validare la lunghezza massima', async () => {
+    const res = await request(app)
+      .put('/api/users/profile')
+      .set('Authorization', `Bearer ${userToken}`)
+      .send({
+        first_name: 'Mariano',
+        last_name: 'Verdi',
+        bio: 'Appassionato di espressioni regolari e sfide logiche.'
+      });
+
+    expect(res.statusCode).toEqual(200);
+    expect(res.body.user).toHaveProperty('first_name', 'Mariano');
+    expect(res.body.user).toHaveProperty('last_name', 'Verdi');
+    expect(res.body.user).toHaveProperty('bio', 'Appassionato di espressioni regolari e sfide logiche.');
+
+    const invalidRes = await request(app)
+      .put('/api/users/profile')
+      .set('Authorization', `Bearer ${userToken}`)
+      .send({ bio: 'a'.repeat(281) });
+
+    expect(invalidRes.statusCode).toEqual(400);
   });
 
   test('7. POST /api/riddles deve creare un nuovo enigma con successo', async () => {

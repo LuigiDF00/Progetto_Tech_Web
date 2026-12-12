@@ -1,7 +1,7 @@
 import React, { useEffect, useState, ChangeEvent, FormEvent } from 'react';
 import { useAuth } from '../context/AuthContext';
 import { api } from '../services/api';
-import { User, Upload, CheckCircle2, AlertCircle, Trophy, Puzzle, History, Shield, Zap } from 'lucide-react';
+import { Upload, CheckCircle2, AlertCircle, Trophy, Puzzle, History, Shield, UserCog, Save } from 'lucide-react';
 import { User as UserType } from '../types';
 
 export default function ProfilePage() {
@@ -16,12 +16,22 @@ export default function ProfilePage() {
   const [uploadMessage, setUploadMessage] = useState<string>('');
   const [uploadError, setUploadError] = useState<string>('');
 
+  const [firstName, setFirstName] = useState<string>('');
+  const [lastName, setLastName] = useState<string>('');
+  const [bio, setBio] = useState<string>('');
+  const [savingProfile, setSavingProfile] = useState<boolean>(false);
+  const [profileMessage, setProfileMessage] = useState<string>('');
+  const [profileError, setProfileError] = useState<string>('');
+
   useEffect(() => {
     async function fetchProfileData() {
       if (!user) return;
       try {
         const data = await api.getProfile();
         setProfileStats(data.user);
+        setFirstName(data.user.first_name || '');
+        setLastName(data.user.last_name || '');
+        setBio(data.user.bio || '');
       } catch (err: any) {
         setError(err.message || 'Errore nel caricamento del profilo');
       } finally {
@@ -29,7 +39,7 @@ export default function ProfilePage() {
       }
     }
     fetchProfileData();
-  }, [user]);
+  }, [user?.id]);
 
   const handleFileChange = (e: ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
@@ -66,6 +76,41 @@ export default function ProfilePage() {
     }
   };
 
+  const handleProfileSave = async (e: FormEvent) => {
+    e.preventDefault();
+    setSavingProfile(true);
+    setProfileMessage('');
+    setProfileError('');
+
+    try {
+      const response = await api.updateProfile({
+        first_name: firstName,
+        last_name: lastName,
+        bio
+      });
+      setProfileMessage('DATI PROFILO AGGIORNATI CON SUCCESSO!');
+      updateUserProfile({
+        first_name: response.user.first_name,
+        last_name: response.user.last_name,
+        bio: response.user.bio
+      });
+      setProfileStats((prev) =>
+        prev
+          ? {
+              ...prev,
+              first_name: response.user.first_name,
+              last_name: response.user.last_name,
+              bio: response.user.bio
+            }
+          : null
+      );
+    } catch (err: any) {
+      setProfileError(err.message || 'Errore nell\'aggiornamento del profilo');
+    } finally {
+      setSavingProfile(false);
+    }
+  };
+
   if (authLoading) {
     return <div style={{ textAlign: 'center', padding: '4rem 0', color: 'var(--text-muted)', fontFamily: 'var(--font-hud)' }}>CARICAMENTO PROFILO...</div>;
   }
@@ -83,6 +128,10 @@ export default function ProfilePage() {
   const riddlesCreated = profileStats?.riddles_created ?? profileStats?.created_count ?? profileStats?.stats?.created_count ?? 0;
   const riddlesSolved = profileStats?.riddles_solved ?? profileStats?.solved_count ?? profileStats?.stats?.solved_count ?? 0;
   const avgAttempts = profileStats?.avg_attempts ?? profileStats?.stats?.avg_attempts;
+  const displayFirstName = profileStats?.first_name ?? user.first_name;
+  const displayLastName = profileStats?.last_name ?? user.last_name;
+  const displayFullName = [displayFirstName, displayLastName].filter(Boolean).join(' ');
+  const displayBio = profileStats?.bio ?? user.bio;
 
   return (
     <div style={{ maxWidth: '950px', margin: '0 auto' }}>
@@ -108,11 +157,16 @@ export default function ProfilePage() {
               <Shield size={12} /> OPERATORE DI RETE
             </div>
             <h1 className="page-title-neon" style={{ fontSize: 'clamp(1.5rem, 5.5vw, 2.4rem)', wordBreak: 'break-word' }}>
-              {user.username}
+              {displayFullName || user.username}
             </h1>
             <p style={{ color: 'var(--text-muted)', fontSize: '1rem', marginTop: '0.2rem', wordBreak: 'break-word' }}>
               @{user.username} • {user.email}
             </p>
+            {displayBio && (
+              <p style={{ color: 'var(--text-main)', fontSize: '0.95rem', marginTop: '0.6rem', maxWidth: '620px', lineHeight: 1.5 }}>
+                {displayBio}
+              </p>
+            )}
           </div>
         </div>
       </div>
@@ -189,7 +243,7 @@ export default function ProfilePage() {
                   <History size={18} style={{ color: 'var(--neon-pink)' }} /> TENTATIVI MEDI
                 </span>
                 <strong style={{ fontSize: '1.4rem', color: 'var(--neon-pink)', fontFamily: 'var(--font-hud)' }}>
-                  {avgAttempts ? Number(avgAttempts).toFixed(1) : '-'}
+                  {avgAttempts != null ? Number(avgAttempts).toFixed(1) : '-'}
                 </strong>
               </div>
             </div>
@@ -197,6 +251,85 @@ export default function ProfilePage() {
             <div style={{ color: 'var(--text-muted)' }}>Nessuna statistica disponibile.</div>
           )}
         </div>
+      </div>
+
+      {/* Account Customization Console */}
+      <div className="cyber-stat-card" style={{ padding: 'clamp(1.1rem, 3.5vw, 1.8rem)' }}>
+        <h2 style={{ fontSize: '1.25rem', fontWeight: 800, marginBottom: '1.2rem', display: 'flex', alignItems: 'center', gap: '0.6rem', color: '#ffffff' }}>
+          <UserCog size={20} style={{ color: 'var(--neon-purple)' }} /> PERSONALIZZA PROFILO OPERATORE
+        </h2>
+
+        {error && (
+          <div className="alert alert-error">
+            <AlertCircle size={18} /> <span>{error}</span>
+          </div>
+        )}
+
+        {profileMessage && (
+          <div className="alert alert-success">
+            <CheckCircle2 size={18} /> <span>{profileMessage}</span>
+          </div>
+        )}
+
+        {profileError && (
+          <div className="alert alert-error">
+            <AlertCircle size={18} /> <span>{profileError}</span>
+          </div>
+        )}
+
+        <form onSubmit={handleProfileSave}>
+          <div className="grid-2">
+            <div className="form-group">
+              <label className="form-label" style={{ fontFamily: 'var(--font-hud)', fontSize: '0.8rem' }}>NOME</label>
+              <input
+                type="text"
+                className="form-control"
+                style={{ background: '#050811' }}
+                placeholder="Il tuo nome"
+                maxLength={50}
+                value={firstName}
+                onChange={(e) => setFirstName(e.target.value)}
+              />
+            </div>
+
+            <div className="form-group">
+              <label className="form-label" style={{ fontFamily: 'var(--font-hud)', fontSize: '0.8rem' }}>COGNOME</label>
+              <input
+                type="text"
+                className="form-control"
+                style={{ background: '#050811' }}
+                placeholder="Il tuo cognome"
+                maxLength={50}
+                value={lastName}
+                onChange={(e) => setLastName(e.target.value)}
+              />
+            </div>
+          </div>
+
+          <div className="form-group">
+            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: '0.5rem' }}>
+              <label className="form-label" style={{ fontFamily: 'var(--font-hud)', fontSize: '0.8rem', marginBottom: 0 }}>BIO / PRESENTAZIONE</label>
+              <span style={{ fontSize: '0.78rem', color: 'var(--text-muted)' }}>{bio.length}/280</span>
+            </div>
+            <textarea
+              className="form-control"
+              style={{ background: '#050811', marginTop: '0.4rem', minHeight: '90px', resize: 'vertical' }}
+              placeholder="Racconta la tua esperienza con le espressioni regolari..."
+              maxLength={280}
+              value={bio}
+              onChange={(e) => setBio(e.target.value)}
+            />
+          </div>
+
+          <button
+            type="submit"
+            className="btn btn-pill-pink"
+            style={{ marginTop: '0.5rem' }}
+            disabled={savingProfile}
+          >
+            <Save size={16} /> {savingProfile ? 'SALVATAGGIO...' : 'SALVA MODIFICHE PROFILO'}
+          </button>
+        </form>
       </div>
     </div>
   );

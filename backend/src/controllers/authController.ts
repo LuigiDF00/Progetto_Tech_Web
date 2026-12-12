@@ -7,7 +7,7 @@ import { JWT_SECRET } from '../middlewares/authMiddleware';
 
 export async function register(req: Request, res: Response, next: NextFunction): Promise<void | Response> {
   try {
-    const { username, email, password } = req.body;
+    const { username, email, password, first_name, last_name } = req.body;
 
     if (!username || !email || !password) {
       return res.status(400).json({ error: 'Username, email e password sono obbligatori.' });
@@ -15,9 +15,19 @@ export async function register(req: Request, res: Response, next: NextFunction):
 
     const cleanUsername = String(username).trim();
     const cleanEmail = String(email).trim().toLowerCase();
+    const cleanFirstName = first_name !== undefined && first_name !== null ? String(first_name).trim() || null : null;
+    const cleanLastName = last_name !== undefined && last_name !== null ? String(last_name).trim() || null : null;
 
     if (cleanUsername.length < 3) {
       return res.status(400).json({ error: 'Lo username deve contenere almeno 3 caratteri.' });
+    }
+
+    if (cleanFirstName && cleanFirstName.length > 50) {
+      return res.status(400).json({ error: 'Il nome non può superare i 50 caratteri.' });
+    }
+
+    if (cleanLastName && cleanLastName.length > 50) {
+      return res.status(400).json({ error: 'Il cognome non può superare i 50 caratteri.' });
     }
 
     if (String(password).length < 6) {
@@ -41,7 +51,9 @@ export async function register(req: Request, res: Response, next: NextFunction):
     const user = await User.create({
       username: cleanUsername,
       email: cleanEmail,
-      password_hash
+      password_hash,
+      first_name: cleanFirstName,
+      last_name: cleanLastName
     });
 
     const token = jwt.sign({ id: user.id, username: user.username }, JWT_SECRET, { expiresIn: '7d' });
@@ -53,6 +65,9 @@ export async function register(req: Request, res: Response, next: NextFunction):
         id: user.id,
         username: user.username,
         email: user.email,
+        first_name: user.first_name,
+        last_name: user.last_name,
+        bio: user.bio,
         avatar_url: user.avatar_url
       }
     });
@@ -97,6 +112,9 @@ export async function login(req: Request, res: Response, next: NextFunction): Pr
         id: user.id,
         username: user.username,
         email: user.email,
+        first_name: user.first_name,
+        last_name: user.last_name,
+        bio: user.bio,
         avatar_url: user.avatar_url
       }
     });
@@ -112,7 +130,7 @@ export async function me(req: Request, res: Response, next: NextFunction): Promi
     }
 
     const user = await User.findByPk(req.user.id, {
-      attributes: ['id', 'username', 'email', 'avatar_url', 'created_at']
+      attributes: ['id', 'username', 'email', 'first_name', 'last_name', 'bio', 'avatar_url', 'created_at']
     });
 
     if (!user) {

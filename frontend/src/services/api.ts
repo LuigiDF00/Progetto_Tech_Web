@@ -34,7 +34,7 @@ async function request<T = any>(endpoint: string, options: RequestInit = {}): Pr
 
 export const api = {
   // Auth API
-  register: (payload: { username: string; email: string; password: string }) => 
+  register: (payload: { username: string; email: string; password: string; first_name?: string; last_name?: string }) => 
     request<{ token: string; user: User }>('/auth/register', { method: 'POST', body: JSON.stringify(payload) }),
   
   login: (payload: { usernameOrEmail?: string; emailOrUsername?: string; password: string }) => 
@@ -71,6 +71,11 @@ export const api = {
 
   // User Profile API
   getProfile: () => request<{ user: User }>('/users/profile'),
+  updateProfile: (payload: { first_name?: string; last_name?: string; bio?: string }) =>
+    request<{ message: string; user: User }>('/users/profile', {
+      method: 'PUT',
+      body: JSON.stringify(payload)
+    }),
   getUserStats: (userId: string | number) => request<{ user: User }>(`/users/${userId}/stats`),
   uploadAvatar: (formData: FormData) => request<{ message: string; avatar_url: string }>('/users/avatar', {
     method: 'POST',

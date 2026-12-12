@@ -55,6 +55,8 @@ export default function AuthModal({ isOpen, onClose, initialTab = 'login' }: Aut
         await register({
           username: formData.username,
           email: formData.email,
+          first_name: formData.first_name,
+          last_name: formData.last_name,
           password: formData.password
         });
       }
