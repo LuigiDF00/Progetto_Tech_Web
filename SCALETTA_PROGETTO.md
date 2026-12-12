@@ -22,7 +22,7 @@
 | :--- | :--- | :---: | :--- |
 | **Fase 1** | Architettura & Requisiti Generali (Sez. 3) | ✅ Completata | Full-stack REST + SPA + Responsive verificata su Desktop/Tablet/Mobile (`v0.1-phase1-responsive`) |
 | **Fase 2** | Funzionalità Traccia 4.D RegexRiddle | ✅ Completata | Auto-risoluzione bloccata, profilo personalizzabile, feedback negativo chiaro, media classifica corretta (`v0.2-phase2-core`) |
-| **Fase 3** | Sicurezza & Qualità Tecnica (Sez. 3, 8) | 🟡 In rifinitura | JWT, Bcrypt, Multer e segretezza OK; da rafforzare anti-ReDoS e hardening HTTP |
+| **Fase 3** | Sicurezza & Qualità Tecnica (Sez. 3, 8) | ✅ Completata | Anti-ReDoS (`safe-regex2` + timeout `vm`), `helmet`, CORS, rate limiting, `.env.example`, hardening upload/errorHandler/privacy (`v0.3-phase3-security`) |
 | **Fase 4** | Dati Demo & Test E2E (Sez. 3, 7) | 🔴 Da sistemare | 11 test E2E scritti ma **disallineati** dalla UI Cyberpunk; `seed.ts` ha esempi sporchi |
 | **Fase 5** | Documentazione & Consegna ZIP (Sez. 5) | ⬜ Da fare | Aggiornare `README.md`, creare PDF 1 pagina, impacchettare ZIP pulito, inviare su Filesender |
 | **Fase 6** | Scritto & Discussione Orale (Sez. 6–9) | ⬜ Da fare | Superamento scritto, prenotazione WebDocenti, demo live e ripasso codice |
@@ -81,9 +81,9 @@ Legenda: `[x]` Completato e verificato nel codice · `[ ]` Da fare / da corregge
 - [x] **Hashing password** con `bcryptjs` (cost factor 10).
 - [x] **Autenticazione JWT** con verifica Bearer token su tutte le rotte protette.
 - [x] **Prevenzione SQL Injection** tramite Sequelize ORM.
-- [x] **Validazione upload file** in Multer (solo immagini JPEG/PNG/GIF/WEBP, limite 2 MB).
-- [ ] **Protezione anti-ReDoS robusta** (`backend/src/services/regexService.ts`): oggi è presente solo il controllo `regexPattern.length > 200`, che non blocca pattern brevi con backtracking esponenziale (es. `(a+)+$`). Valutare l'integrazione di `safe-regex2` / `re2` o l'esecuzione con timeout controllato.
-- [ ] **Hardening Express**: aggiungere header di sicurezza (`helmet`), rate limiting di base su `/api/auth` e `/attempt`, e verificare che `JWT_SECRET` sia gestito correttamente via `.env` (fornendo un `.env.example` nella consegna).
+- [x] **Validazione upload file** in Multer con allowlist esatta estensioni/MIME (`image/jpeg`, `image/png`, `image/gif`, `image/webp`), limite 2 MB e codici HTTP dedicati (`400`/`413`) in `errorHandler.ts`.
+- [x] **Protezione anti-ReDoS robusta** (`backend/src/services/regexService.ts`, `riddleController.ts`): difesa multi-livello con limite lunghezza (200 char regex / 500 char stringhe di verifica), analisi statica `safe-regex2` contro quantificatori annidati e sandbox runtime `node:vm` con timeout 50 ms; verificata con test unitari (`backend/tests/regexService.test.ts`) e test API (`400` su creazione e tentativi).
+- [x] **Hardening Express & configurazione ambiente**: header `helmet` (con `Cross-Origin-Resource-Policy: cross-origin` per `/uploads/avatars`), CORS configurabile via `CORS_ORIGIN`, limite payload `50kb`, rate limiting su login/register e tentativi (`rateLimitMiddleware.ts`, disabilitato in `NODE_ENV=test`), gestione sicura di `JWT_SECRET` in `backend/src/config/env.ts` (fail-fast in produzione se < 32 caratteri) con `backend/.env.example`, mascheramento errori `500` in produzione e rimozione `email` dal profilo pubblico `GET /api/users/profile/:id` (verificato con `backend/tests/security.test.ts`).
 - [x] **Compilazione TypeScript pulita**: risolti gli errori `tsc` in `backend/` (`riddleController.ts`, `userController.ts`, `leaderboardService.ts`, `User.ts`) e verificato `npm run build` pulito in entrambe le directory (`backend/` e `frontend/`).
 
 ---
@@ -98,7 +98,7 @@ Legenda: `[x]` Completato e verificato nel codice · `[ ]` Da fare / da corregge
 
 ### 4.2 Test Backend (API / Integrazione)
 - [x] **12 test automatici Jest + Supertest** in `backend/tests/api.test.ts` (health, auth, validazione creazione enigma, tentativi errati/corretti, classifica).
-- [x] **Aggiornare `backend/tests/api.test.ts`**: aggiornata la suite Jest + Supertest con 18 test totali (`api.test.ts` + `leaderboard.test.ts`), inclusi blocco `403` auto-risoluzione, secondo utente risolutore, `neg_matched_count`, `PUT /api/users/profile`, formula classifica e `401` per utenti guest (18/18 verdi).
+- [x] **Aggiornare `backend/tests/api.test.ts` e suite backend**: suite Jest + Supertest estesa a **31/31 test verdi** su 4 file (`api.test.ts`, `leaderboard.test.ts`, `regexService.test.ts`, `security.test.ts`), coprendo auto-risoluzione `403`, `neg_matched_count`, profilo, formula classifica, `401` guest, anti-ReDoS, `helmet`, CORS, rate limiting, upload e privacy.
 
 ### 4.3 Test End-to-End Automatici (Requisito obbligatorio: ≥ 10 test E2E)
 - [x] **Setup Playwright** configurato in `frontend/playwright.config.js` con 11 test scritti in `frontend/tests/e2e.spec.js`.
