@@ -1,5 +1,7 @@
 import { Model, DataTypes, Optional } from 'sequelize';
 import sequelize from '../db/database';
+import type { Riddle } from './Riddle';
+import type { Attempt } from './Attempt';
 
 export interface UserAttributes {
   id: number;
@@ -19,6 +21,9 @@ export class User extends Model<UserAttributes, UserCreationAttributes> implemen
   public declare password_hash: string;
   public declare avatar_url: string | null;
   public readonly declare created_at: Date;
+
+  public declare riddles?: Riddle[];
+  public declare attempts?: Attempt[];
 }
 
 User.init({
