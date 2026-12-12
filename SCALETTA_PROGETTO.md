@@ -21,7 +21,7 @@
 | Fase | Ambito | Stato | Note principali |
 | :--- | :--- | :---: | :--- |
 | **Fase 1** | Architettura & Requisiti Generali (Sez. 3) | ✅ Completata | Full-stack REST + SPA + Responsive verificata su Desktop/Tablet/Mobile (`v0.1-phase1-responsive`) |
-| **Fase 2** | Funzionalità Traccia 4.D RegexRiddle | 🟡 In rifinitura | Core completo; da fixare auto-risoluzione autore, campi registrazione e formula media |
+| **Fase 2** | Funzionalità Traccia 4.D RegexRiddle | ✅ Completata | Auto-risoluzione bloccata, profilo personalizzabile, feedback negativo chiaro, media classifica corretta (`v0.2-phase2-core`) |
 | **Fase 3** | Sicurezza & Qualità Tecnica (Sez. 3, 8) | 🟡 In rifinitura | JWT, Bcrypt, Multer e segretezza OK; da rafforzare anti-ReDoS e hardening HTTP |
 | **Fase 4** | Dati Demo & Test E2E (Sez. 3, 7) | 🔴 Da sistemare | 11 test E2E scritti ma **disallineati** dalla UI Cyberpunk; `seed.ts` ha esempi sporchi |
 | **Fase 5** | Documentazione & Consegna ZIP (Sez. 5) | ⬜ Da fare | Aggiornare `README.md`, creare PDF 1 pagina, impacchettare ZIP pulito, inviare su Filesender |
@@ -46,14 +46,14 @@ Legenda: `[x]` Completato e verificato nel codice · `[ ]` Da fare / da corregge
 ### 2.1 Utenti non registrati (Guest)
 - [x] **Landing page** accessibile a tutti (`frontend/src/pages/HomePage.tsx`, rotta `/`).
 - [x] **Pagina dedicata al funzionamento del gioco** accessibile a tutti (`frontend/src/pages/RulesPage.tsx`, rotta `/rules`).
-- [ ] **Verifica permessi guest**: decidere/verificare se mantenere `/riddles` e `/leaderboard` consultabili in sola lettura anche ai non registrati (come ora, con invio tentativi e creazione bloccati) ed essere pronti a motivare la scelta in discussione.
+- [x] **Verifica permessi guest**: `/riddles`, `/riddles/:id` e `/leaderboard` consultabili in sola lettura per i non registrati; nascosti CTA/filtri personali in UI e verificati i `401` su tutte le azioni riservate (`POST /api/riddles`, `POST /api/riddles/:id/attempt`, `PUT /api/users/profile`).
 
 ### 2.2 Autenticazione & Personalizzazione Account
 - [x] **Registrazione, Login, Logout e persistenza sessione** con JWT (`backend/src/controllers/authController.ts`, `frontend/src/context/AuthContext.tsx`, `frontend/src/components/AuthModal.tsx`).
 - [x] **Pagina profilo utente** con statistiche personali (`frontend/src/pages/ProfilePage.tsx`, `GET /api/users/profile`).
 - [x] **Upload immagine avatar** con anteprima live (`POST /api/users/avatar`, `backend/src/middlewares/uploadMiddleware.ts`).
-- [ ] **Allineare i campi di registrazione**: in `frontend/src/components/AuthModal.tsx` vengono chiesti `first_name` e `last_name`, ma al momento non vengono inviati né salvati dal backend (`User.ts` / `authController.ts`). Scegliere se aggiungerli al modello `User` (e mostrarli/modificarli nel profilo) oppure rimuoverli dal form per coerenza.
-- [ ] **Potenziare la personalizzazione account** *(consigliato)*: permettere all'utente autenticato di modificare almeno un dato del proprio profilo oltre all'avatar (es. bio/descrizione, nome/cognome o cambio password) per coprire al meglio il requisito *"personalizzare il proprio account (caricando eventualmente anche un'immagine da utilizzare come avatar)"*.
+- [x] **Allineare i campi di registrazione**: aggiunti `first_name` e `last_name` (e `bio`) al modello `User` e a `authController.ts`; `AuthModal.tsx` invia i campi al backend che li persiste e li restituisce in `register`/`login`/`me`.
+- [x] **Potenziare la personalizzazione account**: aggiunto endpoint `PUT /api/users/profile` e form di modifica di `first_name`, `last_name` e `bio` (con contatore caratteri e anteprima in header) in `ProfilePage.tsx`, oltre all'upload avatar.
 
 ### 2.3 Creazione di Nuovi Enigmi
 - [x] **Creazione riservata agli utenti autenticati** (`frontend/src/pages/CreateRiddlePage.tsx`, `POST /api/riddles` protetta da `authenticateToken`).
@@ -66,13 +66,13 @@ Legenda: `[x]` Completato e verificato nel codice · `[ ]` Da fare / da corregge
 - [x] **Invio regex proposta** da parte degli utenti autenticati (`frontend/src/pages/RiddleDetailPage.tsx`, `POST /api/riddles/:id/attempt`).
 - [x] **Validazione lato server** della regex proposta sulle stringhe di controllo segrete (`backend/src/services/regexService.ts`).
 - [x] **Feedback dopo ogni tentativo**: conteggio stringhe di controllo positive e negative superate, barre di avanzamento, esito risoluzione e storico dei tentativi dell'utente.
-- [ ] **Bloccare l'auto-risoluzione dei propri enigmi** *(importante)*: la traccia specifica *"provare a risolvere quelle pubblicate dagli altri"*. Attualmente in `backend/src/controllers/riddleController.ts` (`submitAttempt`) l'autore può risolvere il proprio enigma (e scalare la classifica conoscendo la regex!). Va aggiunto il controllo `riddle.author_id === req.user.id` (403 Forbidden) lato backend e gestito lo stato in UI su `RiddleDetailPage.tsx`.
-- [ ] **Chiarire l'etichetta del feedback negativo**: la traccia recita *"mostra il numero di stringhe di controllo positive e negative soddisfatte dalla regex"*. Attualmente il sistema conta quelle *superate correttamente* (`neg_passed_count`, cioè NON soddisfatte dalla regex, che è intuitivo per la barra verso il 100%): assicurarsi che l'etichetta nella UI sia inequivocabile (es. *"Controlli negativi superati (non matchati)"* oppure mostrare anche il numero di negativi matchati per errore).
+- [x] **Bloccare l'auto-risoluzione dei propri enigmi**: aggiunto controllo `riddle.author_id === req.user.id` (`403 Forbidden`) in `riddleController.ts`, aggiornata la UI (`RiddleDetailPage.tsx`, `RiddlesPage.tsx`, `HomePage.tsx`) con stato `TUO ENIGMA` e blocco form, e aggiunti test API dedicati.
+- [x] **Chiarire l'etichetta del feedback negativo**: esposto `neg_matched_count` in `regexService.ts` e `riddleController.ts`; etichette esplicite in `RiddleDetailPage.tsx` (sia nel feedback live sia nello storico) con numero di controlli superati/scartati e numero di negativi soddisfatti/matchati dalla regex.
 
 ### 2.5 Classifica Globale (Leaderboard)
 - [x] **Pagina classifica globale** con podio Top 3 e tabella completa (`frontend/src/pages/LeaderboardPage.tsx`, `GET /api/leaderboard`).
 - [x] **Ordinamento conforme alla traccia**: (1) maggior numero di enigmi distinti risolti, (2) minor numero medio di tentativi (`backend/src/services/leaderboardService.ts`).
-- [ ] **Verificare la formula della media tentativi (`leaderboardService.ts`)**: oggi `avgAttempts` divide il totale di *tutti* i tentativi dell'utente (inclusi tentativi su enigmi mai risolti o tentativi fatti dopo aver già risolto un enigma) per `uniqueSolvedRiddleIds.size`. Valutare se calcolare invece la media dei tentativi *necessari fino alla prima risoluzione* sugli enigmi risolti, ed evitare di mettere in cima o con media `0` chi ha `0` risolti rispetto a chi ha tentato.
+- [x] **Verificare la formula della media tentativi (`leaderboardService.ts`)**: estratto helper condiviso `computeAttemptMetrics` che calcola la media dei tentativi cronologici *fino alla prima risoluzione* sui soli enigmi risolti (`null` se `0` risolti); la classifica globale include solo utenti con almeno 1 enigma risolto (verificato con unit test dedicati in `backend/tests/leaderboard.test.ts`).
 
 ---
 
@@ -84,7 +84,7 @@ Legenda: `[x]` Completato e verificato nel codice · `[ ]` Da fare / da corregge
 - [x] **Validazione upload file** in Multer (solo immagini JPEG/PNG/GIF/WEBP, limite 2 MB).
 - [ ] **Protezione anti-ReDoS robusta** (`backend/src/services/regexService.ts`): oggi è presente solo il controllo `regexPattern.length > 200`, che non blocca pattern brevi con backtracking esponenziale (es. `(a+)+$`). Valutare l'integrazione di `safe-regex2` / `re2` o l'esecuzione con timeout controllato.
 - [ ] **Hardening Express**: aggiungere header di sicurezza (`helmet`), rate limiting di base su `/api/auth` e `/attempt`, e verificare che `JWT_SECRET` sia gestito correttamente via `.env` (fornendo un `.env.example` nella consegna).
-- [ ] **Compilazione TypeScript pulita**: sistemare gli errori `tsc` rilevati in `backend/` (`riddleController.ts`, `userController.ts`, `leaderboardService.ts` per `@types/express@5` e tipizzazione associazioni Sequelize) e assicurarsi che `typescript` sia installato nei `node_modules` di `frontend/`, verificando `npm run build` pulito in entrambe le directory.
+- [x] **Compilazione TypeScript pulita**: risolti gli errori `tsc` in `backend/` (`riddleController.ts`, `userController.ts`, `leaderboardService.ts`, `User.ts`) e verificato `npm run build` pulito in entrambe le directory (`backend/` e `frontend/`).
 
 ---
 
@@ -98,7 +98,7 @@ Legenda: `[x]` Completato e verificato nel codice · `[ ]` Da fare / da corregge
 
 ### 4.2 Test Backend (API / Integrazione)
 - [x] **12 test automatici Jest + Supertest** in `backend/tests/api.test.ts` (health, auth, validazione creazione enigma, tentativi errati/corretti, classifica).
-- [ ] **Aggiornare `backend/tests/api.test.ts`** se viene introdotto il blocco dell'auto-risoluzione (usando un secondo utente per risolvere l'enigma creato dal primo utente + test dedicato al 403 sull'auto-risoluzione) ed eseguire `npm test` verificando il 100% di successo.
+- [x] **Aggiornare `backend/tests/api.test.ts`**: aggiornata la suite Jest + Supertest con 18 test totali (`api.test.ts` + `leaderboard.test.ts`), inclusi blocco `403` auto-risoluzione, secondo utente risolutore, `neg_matched_count`, `PUT /api/users/profile`, formula classifica e `401` per utenti guest (18/18 verdi).
 
 ### 4.3 Test End-to-End Automatici (Requisito obbligatorio: ≥ 10 test E2E)
 - [x] **Setup Playwright** configurato in `frontend/playwright.config.js` con 11 test scritti in `frontend/tests/e2e.spec.js`.
