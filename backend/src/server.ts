@@ -1,7 +1,6 @@
+import env from './config/env';
 import app from './app';
 import { sequelize } from './models';
-
-const PORT = process.env.PORT || 5000;
 
 async function startServer() {
   try {
@@ -11,8 +10,8 @@ async function startServer() {
     await sequelize.sync();
     console.log('✅ Modelli Sequelize sincronizzati con successo.');
 
-    app.listen(PORT, () => {
-      console.log(`🚀 Server HTTP avviato sulla porta ${PORT} in ambiente ${process.env.NODE_ENV || 'development'}`);
+    app.listen(env.port, () => {
+      console.log(`🚀 Server HTTP avviato sulla porta ${env.port} in ambiente ${env.nodeEnv}`);
     });
   } catch (err) {
     console.error('❌ Errore durante l\'avvio del server:', err);

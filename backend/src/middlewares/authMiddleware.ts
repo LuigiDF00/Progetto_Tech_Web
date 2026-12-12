@@ -1,7 +1,8 @@
 import { Request, Response, NextFunction } from 'express';
 import jwt from 'jsonwebtoken';
+import env from '../config/env';
 
-export const JWT_SECRET = process.env.JWT_SECRET || 'supersecret_regexriddle_jwt_key_2026';
+export const JWT_SECRET = env.jwtSecret;
 
 export interface UserJwtPayload {
   id: number;

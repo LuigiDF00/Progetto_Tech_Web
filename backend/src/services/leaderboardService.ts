@@ -27,7 +27,7 @@ export interface LeaderboardUserEntry {
 export interface UserStatsResult {
   id: number;
   username: string;
-  email: string;
+  email?: string;
   first_name: string | null;
   last_name: string | null;
   bio: string | null;
@@ -150,9 +150,17 @@ export async function getGlobalLeaderboard(): Promise<LeaderboardUserEntry[]> {
 /**
  * Restituisce le statistiche dettagliate di un singolo utente tramite Modelli TypeScript
  */
-export async function getUserStats(userId: number | string): Promise<UserStatsResult | null> {
+export async function getUserStats(
+  userId: number | string,
+  options: { includePrivateFields?: boolean } = {}
+): Promise<UserStatsResult | null> {
+  const { includePrivateFields = false } = options;
+  const attributes = includePrivateFields
+    ? ['id', 'username', 'email', 'first_name', 'last_name', 'bio', 'avatar_url', 'created_at']
+    : ['id', 'username', 'first_name', 'last_name', 'bio', 'avatar_url', 'created_at'];
+
   const user = await User.findByPk(userId, {
-    attributes: ['id', 'username', 'email', 'first_name', 'last_name', 'bio', 'avatar_url', 'created_at'],
+    attributes,
     include: [
       {
         model: Riddle,
@@ -174,10 +182,10 @@ export async function getUserStats(userId: number | string): Promise<UserStatsRe
   const { solvedCount, totalAttempts, avgAttempts } = computeAttemptMetrics(attempts);
   const createdCount = riddles.length;
 
-  return {
+  const result: UserStatsResult = {
     id: user.id,
     username: user.username,
-    email: user.email,
+    ...(includePrivateFields ? { email: user.email } : {}),
     first_name: user.first_name ?? null,
     last_name: user.last_name ?? null,
     bio: user.bio ?? null,
@@ -198,6 +206,8 @@ export async function getUserStats(userId: number | string): Promise<UserStatsRe
       riddles_created: createdCount
     }
   };
+
+  return result;
 }
 
 export default {

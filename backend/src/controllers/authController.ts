@@ -3,7 +3,7 @@ import bcrypt from 'bcryptjs';
 import jwt from 'jsonwebtoken';
 import { Op } from 'sequelize';
 import { User } from '../models';
-import { JWT_SECRET } from '../middlewares/authMiddleware';
+import env from '../config/env';
 
 export async function register(req: Request, res: Response, next: NextFunction): Promise<void | Response> {
   try {
@@ -56,7 +56,7 @@ export async function register(req: Request, res: Response, next: NextFunction):
       last_name: cleanLastName
     });
 
-    const token = jwt.sign({ id: user.id, username: user.username }, JWT_SECRET, { expiresIn: '7d' });
+    const token = jwt.sign({ id: user.id, username: user.username }, env.jwtSecret, { expiresIn: env.jwtExpiresIn });
 
     res.status(201).json({
       message: 'Registrazione avvenuta con successo.',
@@ -103,7 +103,7 @@ export async function login(req: Request, res: Response, next: NextFunction): Pr
       return res.status(401).json({ error: 'Credenziali non valide.' });
     }
 
-    const token = jwt.sign({ id: user.id, username: user.username }, JWT_SECRET, { expiresIn: '7d' });
+    const token = jwt.sign({ id: user.id, username: user.username }, env.jwtSecret, { expiresIn: env.jwtExpiresIn });
 
     res.json({
       message: 'Login effettuato con successo.',

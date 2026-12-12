@@ -5,12 +5,24 @@ import leaderboardService from '../services/leaderboardService';
 export async function getProfile(req: Request, res: Response, next: NextFunction): Promise<void | Response> {
   try {
     const rawId = Array.isArray(req.params.id) ? req.params.id[0] : req.params.id;
-    const userId = rawId || (req.user ? req.user.id : null);
-    if (!userId) {
+    let targetUserId: number;
+
+    if (rawId !== undefined) {
+      const parsedId = Number(rawId);
+      if (!Number.isInteger(parsedId) || parsedId <= 0) {
+        return res.status(400).json({ error: 'ID Utente non valido.' });
+      }
+      targetUserId = parsedId;
+    } else if (req.user) {
+      targetUserId = req.user.id;
+    } else {
       return res.status(400).json({ error: 'ID Utente non specificato.' });
     }
 
-    const stats = await leaderboardService.getUserStats(userId);
+    const isOwner = Boolean(req.user && req.user.id === targetUserId);
+    const stats = await leaderboardService.getUserStats(targetUserId, {
+      includePrivateFields: isOwner
+    });
 
     if (!stats) {
       return res.status(404).json({ error: 'Utente non trovato.' });
