@@ -4,6 +4,7 @@ import regexService from '../services/regexService';
 
 export async function createRiddle(req: Request, res: Response, next: NextFunction): Promise<void | Response> {
   const transaction = await sequelize.transaction();
+  let transactionCompleted = false;
   try {
     if (!req.user) {
       await transaction.rollback();
@@ -85,13 +86,14 @@ export async function createRiddle(req: Request, res: Response, next: NextFuncti
     await ControlString.bulkCreate(controlStringRecords, { transaction });
 
     await transaction.commit();
+    transactionCompleted = true;
 
     res.status(201).json({
       message: 'Enigma creato con successo!',
       riddle_id: riddle.id
     });
   } catch (err) {
-    if (!transaction.finished) {
+    if (!transactionCompleted) {
       await transaction.rollback();
     }
     next(err);
@@ -148,7 +150,11 @@ export async function getAllRiddles(req: Request, res: Response, next: NextFunct
 
 export async function getRiddleById(req: Request, res: Response, next: NextFunction): Promise<void | Response> {
   try {
-    const riddleId = req.params.id;
+    const rawId = Array.isArray(req.params.id) ? req.params.id[0] : req.params.id;
+    const riddleId = Number(rawId);
+    if (!Number.isInteger(riddleId) || riddleId <= 0) {
+      return res.status(400).json({ error: 'ID enigma non valido.' });
+    }
     const userId = req.user ? req.user.id : null;
 
     const riddle = await Riddle.findByPk(riddleId, {
@@ -212,7 +218,11 @@ export async function submitAttempt(req: Request, res: Response, next: NextFunct
       return res.status(401).json({ error: 'Utente non autenticato.' });
     }
 
-    const riddleId = req.params.id;
+    const rawId = Array.isArray(req.params.id) ? req.params.id[0] : req.params.id;
+    const riddleId = Number(rawId);
+    if (!Number.isInteger(riddleId) || riddleId <= 0) {
+      return res.status(400).json({ error: 'ID enigma non valido.' });
+    }
     const { proposed_regex } = req.body;
 
     if (!proposed_regex) {

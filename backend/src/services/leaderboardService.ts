@@ -128,12 +128,12 @@ export async function getUserStats(userId: number | string): Promise<UserStatsRe
     ? Number((totalAttempts / solvedCount).toFixed(2)) 
     : (totalAttempts > 0 ? totalAttempts : 0);
 
-  const userJson = user.toJSON();
-  delete (userJson as any).riddles;
-  delete (userJson as any).attempts;
-
   return {
-    ...userJson,
+    id: user.id,
+    username: user.username,
+    email: user.email,
+    avatar_url: user.avatar_url ?? null,
+    created_at: user.created_at,
     riddles_solved: solvedCount,
     riddles_created: createdCount,
     solved_count: solvedCount,

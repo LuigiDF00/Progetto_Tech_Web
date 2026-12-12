@@ -4,7 +4,8 @@ import leaderboardService from '../services/leaderboardService';
 
 export async function getProfile(req: Request, res: Response, next: NextFunction): Promise<void | Response> {
   try {
-    const userId = req.params.id || (req.user ? req.user.id : null);
+    const rawId = Array.isArray(req.params.id) ? req.params.id[0] : req.params.id;
+    const userId = rawId || (req.user ? req.user.id : null);
     if (!userId) {
       return res.status(400).json({ error: 'ID Utente non specificato.' });
     }
