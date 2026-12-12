@@ -16,6 +16,12 @@ export default function RiddlesPage() {
   const [showSearch, setShowSearch] = useState<boolean>(false);
 
   useEffect(() => {
+    if (!user && filter !== 'all') {
+      setFilter('all');
+    }
+  }, [user, filter]);
+
+  useEffect(() => {
     async function fetchRiddles() {
       try {
         const data = await api.getRiddles();
@@ -76,9 +82,11 @@ export default function RiddlesPage() {
           <p className="page-subtitle">Esplora gli enigmi creati dalla community e prova a risolverli.</p>
         </div>
 
-        <Link to="/create" className="btn btn-pill-pink">
-          CREA NUOVO ENIGMA
-        </Link>
+        {user && (
+          <Link to="/create" className="btn btn-pill-pink">
+            CREA NUOVO ENIGMA
+          </Link>
+        )}
       </div>
 
       {/* Filter Pills Bar */}
@@ -97,27 +105,29 @@ export default function RiddlesPage() {
           TUTTI ({riddles.length})
         </button>
 
-        <button
-          className={`pill-filter pill-filter-cyan ${filter === 'unsolved' ? 'active' : ''}`}
-          onClick={() => setFilter('unsolved')}
-        >
-          DA RISOLVERE
-        </button>
-
-        <button
-          className={`pill-filter pill-filter-green ${filter === 'solved' ? 'active' : ''}`}
-          onClick={() => setFilter('solved')}
-        >
-          RISOLTI
-        </button>
-
         {user && (
-          <button
-            className={`pill-filter pill-filter-purple ${filter === 'my_riddles' ? 'active' : ''}`}
-            onClick={() => setFilter('my_riddles')}
-          >
-            I MIEI ENIGMI
-          </button>
+          <>
+            <button
+              className={`pill-filter pill-filter-cyan ${filter === 'unsolved' ? 'active' : ''}`}
+              onClick={() => setFilter('unsolved')}
+            >
+              DA RISOLVERE
+            </button>
+
+            <button
+              className={`pill-filter pill-filter-green ${filter === 'solved' ? 'active' : ''}`}
+              onClick={() => setFilter('solved')}
+            >
+              RISOLTI
+            </button>
+
+            <button
+              className={`pill-filter pill-filter-purple ${filter === 'my_riddles' ? 'active' : ''}`}
+              onClick={() => setFilter('my_riddles')}
+            >
+              I MIEI ENIGMI
+            </button>
+          </>
         )}
       </div>
 
@@ -195,7 +205,7 @@ export default function RiddlesPage() {
 
                   {/* Code Example Box */}
                   <div className={`card-example-box ${tier ? tier.boxClass : 'standard-bg'}`}>
-                    <div className="example-label">Exemplo:</div>
+                    <div className="example-label">Esempio:</div>
                     {exampleLines.map((line, lIdx) => (
                       <div key={lIdx} className="example-line">
                         {line}
@@ -216,7 +226,7 @@ export default function RiddlesPage() {
                   </div>
 
                   <Link to={`/riddles/${riddle.id}`} className={`card-btn ${tier ? tier.btnClass : 'card-btn-standard'}`}>
-                    {isSolved || isAuthor ? 'VISUALIZZA DETTAGLI' : 'INIZIA SFIDA'}
+                    {!user ? 'VISUALIZZA SFIDA' : isSolved || isAuthor ? 'VISUALIZZA DETTAGLI' : 'INIZIA SFIDA'}
                   </Link>
                 </div>
               </div>

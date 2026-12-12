@@ -147,7 +147,7 @@ export default function RiddleDetailPage() {
         {!user ? (
           <div className="alert alert-error">
             <AlertCircle size={18} />
-            <span>ACCESSO RICHIESTO: Effettua il login per poter inviare tentativi di hacking sull'enigma.</span>
+            <span>ACCESSO RICHIESTO: Effettua il login o registrati per poter inviare tentativi e comparire in classifica.</span>
           </div>
         ) : isAuthor ? (
           <div

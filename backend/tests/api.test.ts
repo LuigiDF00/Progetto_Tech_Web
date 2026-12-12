@@ -220,4 +220,19 @@ describe('RegexRiddle REST API & E2E Tests (Sequelize TypeScript)', () => {
     expect(res.body.leaderboard[0]).toHaveProperty('solved_count', 1);
     expect(res.body.leaderboard[0]).toHaveProperty('avg_attempts', 2);
   });
+
+  test('14. Gli utenti non autenticati (guest) devono ricevere 401 sulle azioni riservate', async () => {
+    const createRes = await request(app).post('/api/riddles').send({ title: 'Test' });
+    expect(createRes.statusCode).toEqual(401);
+
+    const attemptRes = await request(app)
+      .post(`/api/riddles/${riddleId}/attempt`)
+      .send({ proposed_regex: '^\\d{4}$' });
+    expect(attemptRes.statusCode).toEqual(401);
+
+    const profileRes = await request(app)
+      .put('/api/users/profile')
+      .send({ bio: 'Guest bio' });
+    expect(profileRes.statusCode).toEqual(401);
+  });
 });
