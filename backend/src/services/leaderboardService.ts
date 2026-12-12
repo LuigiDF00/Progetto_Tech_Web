@@ -28,6 +28,9 @@ export interface UserStatsResult {
   id: number;
   username: string;
   email: string;
+  first_name: string | null;
+  last_name: string | null;
+  bio: string | null;
   avatar_url: string | null;
   created_at: Date;
   riddles_solved: number;
@@ -149,7 +152,7 @@ export async function getGlobalLeaderboard(): Promise<LeaderboardUserEntry[]> {
  */
 export async function getUserStats(userId: number | string): Promise<UserStatsResult | null> {
   const user = await User.findByPk(userId, {
-    attributes: ['id', 'username', 'email', 'avatar_url', 'created_at'],
+    attributes: ['id', 'username', 'email', 'first_name', 'last_name', 'bio', 'avatar_url', 'created_at'],
     include: [
       {
         model: Riddle,
@@ -175,6 +178,9 @@ export async function getUserStats(userId: number | string): Promise<UserStatsRe
     id: user.id,
     username: user.username,
     email: user.email,
+    first_name: user.first_name ?? null,
+    last_name: user.last_name ?? null,
+    bio: user.bio ?? null,
     avatar_url: user.avatar_url ?? null,
     created_at: user.created_at,
     riddles_solved: solvedCount,

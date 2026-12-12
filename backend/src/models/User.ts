@@ -8,17 +8,24 @@ export interface UserAttributes {
   username: string;
   email: string;
   password_hash: string;
+  first_name?: string | null;
+  last_name?: string | null;
+  bio?: string | null;
   avatar_url?: string | null;
   created_at?: Date;
 }
 
-export interface UserCreationAttributes extends Optional<UserAttributes, 'id' | 'avatar_url' | 'created_at'> {}
+export interface UserCreationAttributes
+  extends Optional<UserAttributes, 'id' | 'first_name' | 'last_name' | 'bio' | 'avatar_url' | 'created_at'> {}
 
 export class User extends Model<UserAttributes, UserCreationAttributes> implements UserAttributes {
   public declare id: number;
   public declare username: string;
   public declare email: string;
   public declare password_hash: string;
+  public declare first_name: string | null;
+  public declare last_name: string | null;
+  public declare bio: string | null;
   public declare avatar_url: string | null;
   public readonly declare created_at: Date;
 
@@ -51,6 +58,21 @@ User.init({
   password_hash: {
     type: DataTypes.STRING,
     allowNull: false
+  },
+  first_name: {
+    type: DataTypes.STRING(50),
+    allowNull: true,
+    defaultValue: null
+  },
+  last_name: {
+    type: DataTypes.STRING(50),
+    allowNull: true,
+    defaultValue: null
+  },
+  bio: {
+    type: DataTypes.STRING(280),
+    allowNull: true,
+    defaultValue: null
   },
   avatar_url: {
     type: DataTypes.STRING,
