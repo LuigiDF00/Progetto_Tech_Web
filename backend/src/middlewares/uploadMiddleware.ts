@@ -8,27 +8,40 @@ if (!fs.existsSync(uploadDir)) {
   fs.mkdirSync(uploadDir, { recursive: true });
 }
 
+const MIME_TO_EXTENSION: Record<string, string> = {
+  'image/jpeg': '.jpg',
+  'image/png': '.png',
+  'image/gif': '.gif',
+  'image/webp': '.webp'
+};
+
+const ALLOWED_EXTENSIONS = new Set(['.jpg', '.jpeg', '.png', '.gif', '.webp']);
+
 const storage = multer.diskStorage({
   destination: (req: Request, file: Express.Multer.File, cb: (error: Error | null, destination: string) => void) => {
     cb(null, uploadDir);
   },
   filename: (req: Request, file: Express.Multer.File, cb: (error: Error | null, filename: string) => void) => {
     const uniqueSuffix = Date.now() + '-' + Math.round(Math.random() * 1E9);
-    const ext = path.extname(file.originalname);
-    cb(null, `avatar-${uniqueSuffix}${ext}`);
+    const safeExt = MIME_TO_EXTENSION[file.mimetype] || '.jpg';
+    cb(null, `avatar-${uniqueSuffix}${safeExt}`);
   }
 });
 
 const fileFilter = (req: Request, file: Express.Multer.File, cb: multer.FileFilterCallback) => {
-  const allowedTypes = /jpeg|jpg|png|gif|webp/;
-  const extName = allowedTypes.test(path.extname(file.originalname).toLowerCase());
-  const mimeType = allowedTypes.test(file.mimetype);
+  const extName = path.extname(file.originalname).toLowerCase();
+  const isAllowedExt = ALLOWED_EXTENSIONS.has(extName);
+  const isAllowedMime = Object.prototype.hasOwnProperty.call(MIME_TO_EXTENSION, file.mimetype);
 
-  if (extName && mimeType) {
+  if (isAllowedExt && isAllowedMime) {
     return cb(null, true);
-  } else {
-    cb(new Error('Solo i file immagine (JPEG, PNG, GIF, WEBP) sono consentiti!'));
   }
+
+  const invalidTypeError = new Error(
+    'Solo i file immagine (JPEG, PNG, GIF, WEBP) sono consentiti!'
+  ) as Error & { status?: number };
+  invalidTypeError.status = 400;
+  return cb(invalidTypeError);
 };
 
 export const uploadAvatarMiddleware = multer({
