@@ -109,6 +109,8 @@ Progetto_Tech_Web/
    npm run dev
    ```
 
+> 💡 **Nota per Windows / PowerShell**: Se riscontri un errore di *ExecutionPolicy* (`script disabilitati nel sistema`), puoi eseguire i comandi usando `npm.cmd` (es: `npm.cmd run dev`) oppure abilitare la politica nel terminale PowerShell con `Set-ExecutionPolicy -Scope Process -ExecutionPolicy Bypass`.
+
 ---
 
 ### 2. Configurazione Frontend
@@ -126,6 +128,7 @@ Progetto_Tech_Web/
    npm run dev
    ```
 4. Apri il browser all'indirizzo mostrato nel terminale (es. `http://localhost:5173`).
+
 
 ---
 
