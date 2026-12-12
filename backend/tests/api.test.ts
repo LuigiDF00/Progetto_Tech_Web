@@ -235,4 +235,32 @@ describe('RegexRiddle REST API & E2E Tests (Sequelize TypeScript)', () => {
       .send({ bio: 'Guest bio' });
     expect(profileRes.statusCode).toEqual(401);
   });
+
+  test('15. POST /api/riddles e POST /api/riddles/:id/attempt devono rifiutare pattern ReDoS (400)', async () => {
+    const createRedosRes = await request(app)
+      .post('/api/riddles')
+      .set('Authorization', `Bearer ${userToken}`)
+      .send({
+        title: 'Enigma ReDoS',
+        description: 'Tentativo di creazione con regex vulnerabile',
+        secret_regex: '(a+)+$',
+        public_pos_example: 'aaa',
+        public_neg_example: 'bbb',
+        control_pos_strings: ['aaaa'],
+        control_neg_strings: ['bbbb']
+      });
+
+    expect(createRedosRes.statusCode).toEqual(400);
+    expect(createRedosRes.body.error).toMatch(/ReDoS/i);
+
+    const attemptRedosRes = await request(app)
+      .post(`/api/riddles/${riddleId}/attempt`)
+      .set('Authorization', `Bearer ${solverToken}`)
+      .send({
+        proposed_regex: '([a-zA-Z]+)*$'
+      });
+
+    expect(attemptRedosRes.statusCode).toEqual(400);
+    expect(attemptRedosRes.body.error).toMatch(/ReDoS/i);
+  });
 });
