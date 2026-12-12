@@ -158,7 +158,7 @@ export default function HomePage() {
                     </div>
 
                     <Link to={`/riddles/${riddle.id}`} className={`card-btn ${tier.btnClass}`}>
-                      {isSolved || isAuthor ? 'VISUALIZZA DETTAGLI' : 'INIZIA SFIDA'}
+                      {!user ? 'VISUALIZZA SFIDA' : isSolved || isAuthor ? 'VISUALIZZA DETTAGLI' : 'INIZIA SFIDA'}
                     </Link>
                   </div>
                 </div>
