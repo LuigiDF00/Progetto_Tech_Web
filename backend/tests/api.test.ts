@@ -4,6 +4,7 @@ import { sequelize } from '../src/models';
 
 describe('RegexRiddle REST API & E2E Tests (Sequelize TypeScript)', () => {
   let userToken: string;
+  let solverToken: string;
   let userId: number;
   let riddleId: number;
 
@@ -123,10 +124,32 @@ describe('RegexRiddle REST API & E2E Tests (Sequelize TypeScript)', () => {
     expect(res.body.riddles.length).toBeGreaterThan(0);
   });
 
-  test('10. POST /api/riddles/:id/attempt con regex errata deve fallire la risoluzione', async () => {
+  test('10. POST /api/riddles/:id/attempt deve bloccare l\'auto-risoluzione dell\'autore (403)', async () => {
     const res = await request(app)
       .post(`/api/riddles/${riddleId}/attempt`)
       .set('Authorization', `Bearer ${userToken}`)
+      .send({
+        proposed_regex: '^[0-9]{4}$'
+      });
+
+    expect(res.statusCode).toEqual(403);
+    expect(res.body.error).toContain('enigma creato da te');
+  });
+
+  test('11. POST /api/riddles/:id/attempt da altro utente con regex errata deve fallire la risoluzione', async () => {
+    const solverRes = await request(app)
+      .post('/api/auth/register')
+      .send({
+        username: 'luigi_solver',
+        email: 'luigi.solver@test.it',
+        password: 'password123'
+      });
+    expect(solverRes.statusCode).toEqual(201);
+    solverToken = solverRes.body.token;
+
+    const res = await request(app)
+      .post(`/api/riddles/${riddleId}/attempt`)
+      .set('Authorization', `Bearer ${solverToken}`)
       .send({
         proposed_regex: '^[0-9]+$'
       });
@@ -135,10 +158,10 @@ describe('RegexRiddle REST API & E2E Tests (Sequelize TypeScript)', () => {
     expect(res.body.result.is_solved).toBe(false);
   });
 
-  test('11. POST /api/riddles/:id/attempt con regex corretta deve risolvere l\'enigma', async () => {
+  test('12. POST /api/riddles/:id/attempt da altro utente con regex corretta deve risolvere l\'enigma', async () => {
     const res = await request(app)
       .post(`/api/riddles/${riddleId}/attempt`)
-      .set('Authorization', `Bearer ${userToken}`)
+      .set('Authorization', `Bearer ${solverToken}`)
       .send({
         proposed_regex: '^\\d{4}$'
       });
@@ -149,10 +172,11 @@ describe('RegexRiddle REST API & E2E Tests (Sequelize TypeScript)', () => {
     expect(res.body.result.neg_passed_count).toEqual(4);
   });
 
-  test('12. GET /api/leaderboard deve restituire la classifica ordinata', async () => {
+  test('13. GET /api/leaderboard deve restituire la classifica ordinata', async () => {
     const res = await request(app).get('/api/leaderboard');
     expect(res.statusCode).toEqual(200);
     expect(Array.isArray(res.body.leaderboard)).toBe(true);
+    expect(res.body.leaderboard[0]).toHaveProperty('username', 'luigi_solver');
     expect(res.body.leaderboard[0]).toHaveProperty('solved_count', 1);
   });
 });

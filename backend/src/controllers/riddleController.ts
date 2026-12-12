@@ -133,7 +133,7 @@ export async function getAllRiddles(req: Request, res: Response, next: NextFunct
         public_pos_example: r.public_pos_example,
         public_neg_example: r.public_neg_example,
         created_at: r.created_at,
-        author_id: r.author ? r.author.id : null,
+        author_id: r.author_id,
         author_name: r.author ? r.author.username : 'Unknown',
         author_avatar: r.author ? r.author.avatar_url : null,
         total_attempts: attempts.length,
@@ -200,7 +200,7 @@ export async function getRiddleById(req: Request, res: Response, next: NextFunct
         public_pos_example: riddle.public_pos_example,
         public_neg_example: riddle.public_neg_example,
         created_at: riddle.created_at,
-        author_id: riddle.author ? riddle.author.id : null,
+        author_id: riddle.author_id,
         author_name: riddle.author ? riddle.author.username : 'Unknown',
         author_avatar: riddle.author ? riddle.author.avatar_url : null,
         is_solved: isSolved
@@ -232,6 +232,10 @@ export async function submitAttempt(req: Request, res: Response, next: NextFunct
     const riddle = await Riddle.findByPk(riddleId);
     if (!riddle) {
       return res.status(404).json({ error: 'Enigma non trovato.' });
+    }
+
+    if (riddle.author_id === req.user.id) {
+      return res.status(403).json({ error: 'Non puoi inviare tentativi per un enigma creato da te.' });
     }
 
     const controlStrings = await ControlString.findAll({

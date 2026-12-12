@@ -129,6 +129,7 @@ export default function HomePage() {
               const tier = getTierInfo(index);
               const TrophyIcon = tier.Icon;
               const isSolved = Number(riddle.is_solved_by_current_user) === 1;
+              const isAuthor = Boolean(user && riddle.author_id === user.id);
 
               return (
                 <div key={riddle.id} className={`riddle-card ${tier.tierClass}`}>
@@ -157,7 +158,7 @@ export default function HomePage() {
                     </div>
 
                     <Link to={`/riddles/${riddle.id}`} className={`card-btn ${tier.btnClass}`}>
-                      {isSolved ? 'VISUALIZZA DETTAGLI' : 'INIZIA SFIDA'}
+                      {isSolved || isAuthor ? 'VISUALIZZA DETTAGLI' : 'INIZIA SFIDA'}
                     </Link>
                   </div>
                 </div>

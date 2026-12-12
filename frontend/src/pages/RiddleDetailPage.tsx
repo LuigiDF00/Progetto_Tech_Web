@@ -73,6 +73,7 @@ export default function RiddleDetailPage() {
   }
 
   const isSolved = Number(riddle.is_solved) === 1 || Number(riddle.is_solved_by_current_user) === 1;
+  const isAuthor = Boolean(user && riddle.author_id === user.id);
 
   return (
     <div style={{ maxWidth: '1000px', margin: '0 auto' }}>
@@ -93,11 +94,18 @@ export default function RiddleDetailPage() {
             </p>
           </div>
 
-          {isSolved && (
-            <div className="hud-tag hud-tag-green" style={{ padding: '0.5rem 1rem', fontSize: '0.85rem' }}>
-              <CheckCircle2 size={16} /> RISOLTO CON SUCCESSO
-            </div>
-          )}
+          <div style={{ display: 'flex', gap: '0.5rem', flexWrap: 'wrap' }}>
+            {isAuthor && (
+              <div className="hud-tag hud-tag-purple" style={{ padding: '0.5rem 1rem', fontSize: '0.85rem' }}>
+                <ShieldCheck size={16} /> TUO ENIGMA
+              </div>
+            )}
+            {isSolved && (
+              <div className="hud-tag hud-tag-green" style={{ padding: '0.5rem 1rem', fontSize: '0.85rem' }}>
+                <CheckCircle2 size={16} /> RISOLTO CON SUCCESSO
+              </div>
+            )}
+          </div>
         </div>
 
         <p style={{ fontSize: '1.05rem', lineHeight: 1.6, color: 'var(--text-main)', margin: '1.2rem 0 1.8rem' }}>
@@ -140,6 +148,27 @@ export default function RiddleDetailPage() {
           <div className="alert alert-error">
             <AlertCircle size={18} />
             <span>ACCESSO RICHIESTO: Effettua il login per poter inviare tentativi di hacking sull'enigma.</span>
+          </div>
+        ) : isAuthor ? (
+          <div
+            style={{
+              display: 'flex',
+              alignItems: 'center',
+              gap: '0.75rem',
+              padding: '1rem 1.25rem',
+              borderRadius: 'var(--radius-sm)',
+              background: 'rgba(168, 85, 247, 0.12)',
+              border: '1px solid var(--neon-purple)',
+              color: 'var(--text-main)'
+            }}
+          >
+            <ShieldCheck size={20} style={{ color: 'var(--neon-purple)', flexShrink: 0 }} />
+            <span>
+              <strong>ENIGMA CREATO DA TE:</strong> non puoi inviare tentativi sui tuoi stessi enigmi. Puoi comunque monitorare questa sfida o{' '}
+              <Link to="/riddles" style={{ color: 'var(--neon-cyan)', textDecoration: 'underline' }}>
+                provare a risolvere le sfide degli altri utenti
+              </Link>.
+            </span>
           </div>
         ) : (
           <form onSubmit={handleSubmitAttempt}>
