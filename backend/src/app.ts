@@ -1,7 +1,8 @@
-import './config/env';
+import env from './config/env';
 
 import express, { Request, Response } from 'express';
-import cors from 'cors';
+import cors, { CorsOptions } from 'cors';
+import helmet from 'helmet';
 import path from 'path';
 
 import authRoutes from './routes/authRoutes';
@@ -12,11 +13,32 @@ import errorHandler from './middlewares/errorHandler';
 
 const app = express();
 
-app.use(cors());
-app.use(express.json());
-app.use(express.urlencoded({ extended: true }));
+// Header HTTP di sicurezza compatibili con caricamento cross-origin degli avatar (/uploads/avatars)
+app.use(helmet({
+  crossOriginResourcePolicy: { policy: 'cross-origin' }
+}));
 
-app.use('/uploads', express.static(path.join(__dirname, '../uploads')));
+const corsOptions: CorsOptions = {
+  origin: (origin, callback) => {
+    // Consenti richieste prive di header Origin (proxy Vite, curl, Supertest, chiamate server-side)
+    if (!origin || env.corsOrigins === '*' || env.corsOrigins.includes(origin)) {
+      return callback(null, true);
+    }
+    const corsError = new Error('Origine non consentita dalla policy CORS.') as Error & { status?: number };
+    corsError.status = 403;
+    return callback(corsError);
+  },
+  credentials: true
+};
+
+app.use(cors(corsOptions));
+app.use(express.json({ limit: '50kb' }));
+app.use(express.urlencoded({ extended: true, limit: '50kb' }));
+
+app.use('/uploads', express.static(path.join(__dirname, '../uploads'), {
+  dotfiles: 'ignore',
+  index: false
+}));
 
 app.use('/api/auth', authRoutes);
 app.use('/api/riddles', riddleRoutes);
