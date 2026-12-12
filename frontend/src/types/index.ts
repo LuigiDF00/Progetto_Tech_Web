@@ -9,12 +9,12 @@ export interface User {
   solved_count?: number;
   created_count?: number;
   total_attempts?: number;
-  avg_attempts?: number;
+  avg_attempts?: number | null;
   stats?: {
     solved_count?: number;
     created_count?: number;
     total_attempts?: number;
-    avg_attempts?: number;
+    avg_attempts?: number | null;
     riddles_solved?: number;
     riddles_created?: number;
   };
@@ -55,7 +55,7 @@ export interface LeaderboardEntry {
   riddles_solved?: number;
   created_count: number;
   riddles_created?: number;
-  avg_attempts: number;
+  avg_attempts: number | null;
 }
 
 export interface AuthContextType {

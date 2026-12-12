@@ -1,5 +1,18 @@
 import { User, Riddle, Attempt } from '../models';
 
+export interface AttemptMetricInput {
+  id: number;
+  riddle_id: number;
+  is_solved: number;
+  created_at?: Date | string;
+}
+
+export interface ComputedAttemptMetrics {
+  solvedCount: number;
+  totalAttempts: number;
+  avgAttempts: number | null;
+}
+
 export interface LeaderboardUserEntry {
   user_id: number;
   username: string;
@@ -8,7 +21,7 @@ export interface LeaderboardUserEntry {
   riddles_solved: number;
   created_count: number;
   riddles_created: number;
-  avg_attempts: number;
+  avg_attempts: number | null;
 }
 
 export interface UserStatsResult {
@@ -22,19 +35,63 @@ export interface UserStatsResult {
   solved_count: number;
   created_count: number;
   total_attempts: number;
-  avg_attempts: number;
+  avg_attempts: number | null;
   stats: {
     solved_count: number;
     created_count: number;
     total_attempts: number;
-    avg_attempts: number;
+    avg_attempts: number | null;
     riddles_solved: number;
     riddles_created: number;
   };
 }
 
 /**
- * Calcola e restituisce la classifica globale degli utenti tramite Modelli TypeScript.
+ * Calcola gli enigmi distinti risolti e la media dei tentativi necessari fino alla prima risoluzione
+ * (ignorando tentativi su enigmi mai risolti e tentativi successivi alla prima soluzione).
+ */
+export function computeAttemptMetrics(attempts: AttemptMetricInput[]): ComputedAttemptMetrics {
+  const attemptsByRiddle = new Map<number, AttemptMetricInput[]>();
+
+  for (const attempt of attempts) {
+    const list = attemptsByRiddle.get(attempt.riddle_id) || [];
+    list.push(attempt);
+    attemptsByRiddle.set(attempt.riddle_id, list);
+  }
+
+  let solvedCount = 0;
+  let attemptsToFirstSolveSum = 0;
+
+  for (const riddleAttempts of attemptsByRiddle.values()) {
+    riddleAttempts.sort((a, b) => {
+      const timeA = a.created_at ? new Date(a.created_at).getTime() : 0;
+      const timeB = b.created_at ? new Date(b.created_at).getTime() : 0;
+      if (timeA !== timeB) {
+        return timeA - timeB;
+      }
+      return a.id - b.id;
+    });
+
+    const firstSolveIndex = riddleAttempts.findIndex(a => a.is_solved === 1);
+    if (firstSolveIndex !== -1) {
+      solvedCount += 1;
+      attemptsToFirstSolveSum += firstSolveIndex + 1;
+    }
+  }
+
+  const avgAttempts = solvedCount > 0
+    ? Number((attemptsToFirstSolveSum / solvedCount).toFixed(2))
+    : null;
+
+  return {
+    solvedCount,
+    totalAttempts: attempts.length,
+    avgAttempts
+  };
+}
+
+/**
+ * Calcola e restituisce la classifica globale degli utenti con almeno 1 enigma risolto.
  */
 export async function getGlobalLeaderboard(): Promise<LeaderboardUserEntry[]> {
   const users = await User.findAll({
@@ -47,45 +104,39 @@ export async function getGlobalLeaderboard(): Promise<LeaderboardUserEntry[]> {
       {
         model: Attempt,
         as: 'attempts',
-        attributes: ['id', 'riddle_id', 'is_solved']
+        attributes: ['id', 'riddle_id', 'is_solved', 'created_at']
       }
     ]
   });
 
-  const leaderboard: LeaderboardUserEntry[] = users.map(user => {
-    const attempts = user.attempts || [];
-    const riddles = user.riddles || [];
-    const solvedAttempts = attempts.filter(a => a.is_solved === 1);
-    
-    const uniqueSolvedRiddleIds = new Set(solvedAttempts.map(a => a.riddle_id));
-    const solvedCount = uniqueSolvedRiddleIds.size;
-    const createdCount = riddles.length;
+  const leaderboard: LeaderboardUserEntry[] = users
+    .map(user => {
+      const attempts = user.attempts || [];
+      const riddles = user.riddles || [];
+      const { solvedCount, avgAttempts } = computeAttemptMetrics(attempts);
+      const createdCount = riddles.length;
 
-    let avgAttempts = 0;
-    if (uniqueSolvedRiddleIds.size > 0) {
-      avgAttempts = Number((attempts.length / uniqueSolvedRiddleIds.size).toFixed(2));
-    } else if (attempts.length > 0) {
-      avgAttempts = attempts.length;
-    }
-
-    return {
-      user_id: user.id,
-      username: user.username,
-      avatar_url: user.avatar_url,
-      solved_count: solvedCount,
-      riddles_solved: solvedCount,
-      created_count: createdCount,
-      riddles_created: createdCount,
-      avg_attempts: avgAttempts
-    };
-  });
+      return {
+        user_id: user.id,
+        username: user.username,
+        avatar_url: user.avatar_url,
+        solved_count: solvedCount,
+        riddles_solved: solvedCount,
+        created_count: createdCount,
+        riddles_created: createdCount,
+        avg_attempts: avgAttempts
+      };
+    })
+    .filter(entry => entry.solved_count > 0);
 
   leaderboard.sort((a, b) => {
     if (b.solved_count !== a.solved_count) {
       return b.solved_count - a.solved_count;
     }
-    if (a.avg_attempts !== b.avg_attempts) {
-      return a.avg_attempts - b.avg_attempts;
+    const avgA = a.avg_attempts ?? Number.POSITIVE_INFINITY;
+    const avgB = b.avg_attempts ?? Number.POSITIVE_INFINITY;
+    if (avgA !== avgB) {
+      return avgA - avgB;
     }
     return a.username.localeCompare(b.username);
   });
@@ -108,7 +159,7 @@ export async function getUserStats(userId: number | string): Promise<UserStatsRe
       {
         model: Attempt,
         as: 'attempts',
-        attributes: ['id', 'riddle_id', 'is_solved']
+        attributes: ['id', 'riddle_id', 'is_solved', 'created_at']
       }
     ]
   });
@@ -117,16 +168,8 @@ export async function getUserStats(userId: number | string): Promise<UserStatsRe
 
   const attempts = user.attempts || [];
   const riddles = user.riddles || [];
-  const solvedAttempts = attempts.filter(a => a.is_solved === 1);
-
-  const uniqueSolvedRiddleIds = new Set(solvedAttempts.map(a => a.riddle_id));
-  const solvedCount = uniqueSolvedRiddleIds.size;
+  const { solvedCount, totalAttempts, avgAttempts } = computeAttemptMetrics(attempts);
   const createdCount = riddles.length;
-  const totalAttempts = attempts.length;
-
-  const avgAttempts = solvedCount > 0 
-    ? Number((totalAttempts / solvedCount).toFixed(2)) 
-    : (totalAttempts > 0 ? totalAttempts : 0);
 
   return {
     id: user.id,
@@ -152,6 +195,7 @@ export async function getUserStats(userId: number | string): Promise<UserStatsRe
 }
 
 export default {
+  computeAttemptMetrics,
   getGlobalLeaderboard,
   getUserStats
 };
