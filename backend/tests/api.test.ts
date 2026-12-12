@@ -172,11 +172,19 @@ describe('RegexRiddle REST API & E2E Tests (Sequelize TypeScript)', () => {
     expect(res.body.result.neg_passed_count).toEqual(4);
   });
 
-  test('13. GET /api/leaderboard deve restituire la classifica ordinata', async () => {
+  test('13. GET /api/leaderboard deve escludere utenti con 0 risolti e calcolare la media corretta', async () => {
+    // Un tentativo extra dopo la prima risoluzione non deve alterare la media (resta 2)
+    await request(app)
+      .post(`/api/riddles/${riddleId}/attempt`)
+      .set('Authorization', `Bearer ${solverToken}`)
+      .send({ proposed_regex: '^\\d{4}$' });
+
     const res = await request(app).get('/api/leaderboard');
     expect(res.statusCode).toEqual(200);
     expect(Array.isArray(res.body.leaderboard)).toBe(true);
+    expect(res.body.leaderboard).toHaveLength(1);
     expect(res.body.leaderboard[0]).toHaveProperty('username', 'luigi_solver');
     expect(res.body.leaderboard[0]).toHaveProperty('solved_count', 1);
+    expect(res.body.leaderboard[0]).toHaveProperty('avg_attempts', 2);
   });
 });
