@@ -40,7 +40,7 @@ export default function RiddlesPage() {
     if (!matchesSearch) return false;
 
     if (filter === 'solved') return Number(riddle.is_solved_by_current_user) === 1;
-    if (filter === 'unsolved') return Number(riddle.is_solved_by_current_user) !== 1;
+    if (filter === 'unsolved') return Number(riddle.is_solved_by_current_user) !== 1 && (!user || riddle.author_id !== user.id);
     if (filter === 'my_riddles') return user && riddle.author_id === user.id;
 
     return true;
@@ -158,6 +158,7 @@ export default function RiddlesPage() {
           {filteredRiddles.map((riddle) => {
             const tier = getTierInfo(riddle.id);
             const isSolved = Number(riddle.is_solved_by_current_user) === 1;
+            const isAuthor = Boolean(user && riddle.author_id === user.id);
             const exampleLines = getExampleLines(riddle);
 
             return (
@@ -177,6 +178,12 @@ export default function RiddlesPage() {
                   {isSolved && (
                     <div className="card-status-solved">
                       RISOLTO
+                    </div>
+                  )}
+
+                  {isAuthor && (
+                    <div className="hud-tag hud-tag-purple" style={{ marginBottom: '0.6rem', fontSize: '0.72rem' }}>
+                      TUO ENIGMA
                     </div>
                   )}
 
@@ -209,7 +216,7 @@ export default function RiddlesPage() {
                   </div>
 
                   <Link to={`/riddles/${riddle.id}`} className={`card-btn ${tier ? tier.btnClass : 'card-btn-standard'}`}>
-                    {isSolved ? 'VISUALIZZA DETTAGLI' : 'INIZIA SFIDA'}
+                    {isSolved || isAuthor ? 'VISUALIZZA DETTAGLI' : 'INIZIA SFIDA'}
                   </Link>
                 </div>
               </div>
