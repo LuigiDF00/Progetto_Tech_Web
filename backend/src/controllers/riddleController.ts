@@ -34,21 +34,14 @@ export async function createRiddle(req: Request, res: Response, next: NextFuncti
       return res.status(400).json({ error: `La Regex segreta non è valida: ${err.message}` });
     }
 
-    if (!compiledRegex.test(public_pos_example)) {
-      await transaction.rollback();
-      return res.status(400).json({ error: 'La tua Regex segreta NON soddisfa l\'esempio positivo pubblico fornito.' });
-    }
+    const publicPosExample = String(public_pos_example);
+    const publicNegExample = String(public_neg_example);
 
-    if (compiledRegex.test(public_neg_example)) {
-      await transaction.rollback();
-      return res.status(400).json({ error: 'La tua Regex segreta soddisfa (erroneamente) l\'esempio negativo pubblico fornito.' });
-    }
-
-    const posStrings: string[] = Array.isArray(control_pos_strings) 
-      ? control_pos_strings.slice(0, 10).filter(s => s !== undefined && s !== '') 
+    const posStrings: string[] = Array.isArray(control_pos_strings)
+      ? control_pos_strings.slice(0, 10).filter(s => s !== undefined && s !== null && String(s) !== '').map(s => String(s))
       : [];
-    const negStrings: string[] = Array.isArray(control_neg_strings) 
-      ? control_neg_strings.slice(0, 10).filter(s => s !== undefined && s !== '') 
+    const negStrings: string[] = Array.isArray(control_neg_strings)
+      ? control_neg_strings.slice(0, 10).filter(s => s !== undefined && s !== null && String(s) !== '').map(s => String(s))
       : [];
 
     if (posStrings.length === 0 || negStrings.length === 0) {
@@ -56,17 +49,32 @@ export async function createRiddle(req: Request, res: Response, next: NextFuncti
       return res.status(400).json({ error: 'Fornisci almeno 1 stringa di controllo positiva e 1 negativa.' });
     }
 
-    for (const str of posStrings) {
-      if (!compiledRegex.test(str)) {
+    try {
+      if (!regexService.safeTestRegex(compiledRegex, publicPosExample)) {
         await transaction.rollback();
-        return res.status(400).json({ error: `La tua Regex segreta non soddisfa la stringa di controllo positiva: "${str}"` });
+        return res.status(400).json({ error: 'La tua Regex segreta NON soddisfa l\'esempio positivo pubblico fornito.' });
       }
-    }
-    for (const str of negStrings) {
-      if (compiledRegex.test(str)) {
+
+      if (regexService.safeTestRegex(compiledRegex, publicNegExample)) {
         await transaction.rollback();
-        return res.status(400).json({ error: `La tua Regex segreta soddisfa (erroneamente) la stringa di controllo negativa: "${str}"` });
+        return res.status(400).json({ error: 'La tua Regex segreta soddisfa (erroneamente) l\'esempio negativo pubblico fornito.' });
       }
+
+      for (const str of posStrings) {
+        if (!regexService.safeTestRegex(compiledRegex, str)) {
+          await transaction.rollback();
+          return res.status(400).json({ error: `La tua Regex segreta non soddisfa la stringa di controllo positiva: "${str}"` });
+        }
+      }
+      for (const str of negStrings) {
+        if (regexService.safeTestRegex(compiledRegex, str)) {
+          await transaction.rollback();
+          return res.status(400).json({ error: `La tua Regex segreta soddisfa (erroneamente) la stringa di controllo negativa: "${str}"` });
+        }
+      }
+    } catch (err: any) {
+      await transaction.rollback();
+      return res.status(400).json({ error: err.message });
     }
 
     const riddle = await Riddle.create({
