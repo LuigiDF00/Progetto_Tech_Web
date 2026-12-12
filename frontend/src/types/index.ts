@@ -42,6 +42,7 @@ export interface Attempt {
   pos_passed_count: number;
   total_pos_count: number;
   neg_passed_count: number;
+  neg_matched_count?: number;
   total_neg_count: number;
   is_solved: boolean | number;
   created_at?: string;
