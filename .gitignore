@@ -41,8 +41,11 @@ backend/uploads/
 *.db
 *.sqlite
 
-# Local planning & specification files (excluded from git and delivery ZIP)
+# Local planning, screenshots & delivery archives (excluded from git and delivery ZIP)
 Progetti - Tecnologie Web - 25-26.pdf
-# TODO Fase 5: ripristinare TRACCIA.md e SCALETTA_PROGETTO.md qui prima della consegna ZIP
+TRACCIA.md
+SCALETTA_PROGETTO.md
+screenshots/
+*.zip
 
 
