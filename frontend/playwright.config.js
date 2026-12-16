@@ -1,6 +1,10 @@
 import { defineConfig, devices } from '@playwright/test';
 
 const reuseExistingServer = process.env.PW_REUSE_SERVER === 'true';
+const backendPort = reuseExistingServer ? 5000 : Number(process.env.E2E_BACKEND_PORT || 5050);
+const frontendPort = reuseExistingServer ? 5173 : Number(process.env.E2E_FRONTEND_PORT || 5174);
+const frontendUrl = `http://localhost:${frontendPort}`;
+const backendUrl = `http://localhost:${backendPort}`;
 
 export default defineConfig({
   testDir: './tests',
@@ -13,7 +17,7 @@ export default defineConfig({
   workers: 1,
   reporter: 'list',
   use: {
-    baseURL: 'http://localhost:5173',
+    baseURL: frontendUrl,
     trace: 'on-first-retry',
     headless: true
   },
@@ -27,19 +31,23 @@ export default defineConfig({
     {
       command: 'npm run build && npm run start',
       cwd: '../backend',
-      url: 'http://localhost:5000/api/health',
+      url: `${backendUrl}/api/health`,
       reuseExistingServer,
       timeout: 60 * 1000,
       env: {
         NODE_ENV: 'test',
-        PORT: '5000'
+        PORT: String(backendPort),
+        CORS_ORIGIN: frontendUrl
       }
     },
     {
-      command: 'npm run dev',
-      url: 'http://localhost:5173',
+      command: `npm run dev -- --port ${frontendPort} --strictPort`,
+      url: frontendUrl,
       reuseExistingServer,
-      timeout: 60 * 1000
+      timeout: 60 * 1000,
+      env: {
+        VITE_API_TARGET: backendUrl
+      }
     }
   ]
 });
