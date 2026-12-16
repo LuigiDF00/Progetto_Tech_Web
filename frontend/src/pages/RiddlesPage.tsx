@@ -38,10 +38,15 @@ export default function RiddlesPage() {
   const sortedRiddles = [...riddles].sort((a, b) => (b.solved_by_count || 0) - (a.solved_by_count || 0));
   const top3Ids = sortedRiddles.slice(0, 3).map(r => r.id);
 
+  const normalizedQuery = searchQuery.trim().toLowerCase();
+
   const filteredRiddles = sortedRiddles.filter((riddle) => {
-    const matchesSearch = riddle.title.toLowerCase().includes(searchQuery.toLowerCase()) ||
-                          riddle.description.toLowerCase().includes(searchQuery.toLowerCase()) ||
-                          riddle.author_name.toLowerCase().includes(searchQuery.toLowerCase());
+    const matchesSearch =
+      !normalizedQuery ||
+      riddle.title.toLowerCase().includes(normalizedQuery) ||
+      riddle.description.toLowerCase().includes(normalizedQuery) ||
+      riddle.author_name.toLowerCase().includes(normalizedQuery) ||
+      (riddle.author_full_name || '').toLowerCase().includes(normalizedQuery);
 
     if (!matchesSearch) return false;
 

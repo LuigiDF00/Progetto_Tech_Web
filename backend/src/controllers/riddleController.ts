@@ -117,7 +117,7 @@ export async function getAllRiddles(req: Request, res: Response, next: NextFunct
         {
           model: User,
           as: 'author',
-          attributes: ['id', 'username', 'avatar_url']
+          attributes: ['id', 'username', 'first_name', 'last_name', 'avatar_url']
         },
         {
           model: Attempt,
@@ -134,6 +134,10 @@ export async function getAllRiddles(req: Request, res: Response, next: NextFunct
       const uniqueSolvedUsers = new Set(solvedAttempts.map(a => a.user_id));
       const isSolvedByCurrentUser = userId ? attempts.some(a => a.user_id === userId && a.is_solved === 1) : false;
 
+      const authorFullName = r.author
+        ? [r.author.first_name, r.author.last_name].filter(Boolean).join(' ').trim() || null
+        : null;
+
       return {
         id: r.id,
         title: r.title,
@@ -143,6 +147,7 @@ export async function getAllRiddles(req: Request, res: Response, next: NextFunct
         created_at: r.created_at,
         author_id: r.author_id,
         author_name: r.author ? r.author.username : 'Unknown',
+        author_full_name: authorFullName,
         author_avatar: r.author ? r.author.avatar_url : null,
         total_attempts: attempts.length,
         solved_by_count: uniqueSolvedUsers.size,
@@ -170,7 +175,7 @@ export async function getRiddleById(req: Request, res: Response, next: NextFunct
         {
           model: User,
           as: 'author',
-          attributes: ['id', 'username', 'avatar_url']
+          attributes: ['id', 'username', 'first_name', 'last_name', 'avatar_url']
         }
       ]
     });
@@ -211,6 +216,9 @@ export async function getRiddleById(req: Request, res: Response, next: NextFunct
         created_at: riddle.created_at,
         author_id: riddle.author_id,
         author_name: riddle.author ? riddle.author.username : 'Unknown',
+        author_full_name: riddle.author
+          ? [riddle.author.first_name, riddle.author.last_name].filter(Boolean).join(' ').trim() || null
+          : null,
         author_avatar: riddle.author ? riddle.author.avatar_url : null,
         is_solved: isSolved
       },
