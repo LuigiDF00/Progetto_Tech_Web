@@ -64,15 +64,6 @@ export default function RiddlesPage() {
     return null;
   };
 
-  const getExampleLines = (riddle: Riddle) => {
-    if (!riddle.public_pos_example) return ['11234', '12336', '12345', '18789'];
-    const rawLines = riddle.public_pos_example.split(/[\n,]+/).map(s => s.trim()).filter(Boolean);
-    if (rawLines.length >= 3) return rawLines.slice(0, 4);
-    
-    const first = rawLines[0] || '1234';
-    return [first, first, first, first];
-  };
-
   return (
     <div>
       {/* Header Banner */}
@@ -169,7 +160,6 @@ export default function RiddlesPage() {
             const tier = getTierInfo(riddle.id);
             const isSolved = Number(riddle.is_solved_by_current_user) === 1;
             const isAuthor = Boolean(user && riddle.author_id === user.id);
-            const exampleLines = getExampleLines(riddle);
 
             return (
               <div key={riddle.id} className={`riddle-card ${tier ? tier.tierClass : 'tier-standard'}`}>
@@ -205,12 +195,13 @@ export default function RiddlesPage() {
 
                   {/* Code Example Box */}
                   <div className={`card-example-box ${tier ? tier.boxClass : 'standard-bg'}`}>
-                    <div className="example-label">Esempio:</div>
-                    {exampleLines.map((line, lIdx) => (
-                      <div key={lIdx} className="example-line">
-                        {line}
-                      </div>
-                    ))}
+                    <div className="example-label">Esempi Pubblici:</div>
+                    <div className="example-line" style={{ color: '#34d399', wordBreak: 'break-all' }}>
+                      ✓ {riddle.public_pos_example || 'N/A'}
+                    </div>
+                    <div className="example-line" style={{ color: '#fb7185', wordBreak: 'break-all', marginTop: '0.25rem' }}>
+                      ✗ {riddle.public_neg_example || 'N/A'}
+                    </div>
                   </div>
                 </div>
 
