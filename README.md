@@ -1,48 +1,53 @@
-# ⚡ RegexRiddle — Cyberpunk Regex Challenge Platform
+# ⚡ WebTech's RegexRiddle — Cyberpunk Regex Challenge Platform
 
-**RegexRiddle** è un'applicazione web full-stack sviluppata con architettura moderna **Node.js/Express + React + TypeScript** e caratterizzata da un'interfaccia utente stile **Cyberpunk 2077 / Retro Arcade HUD**.
+**WebTech's RegexRiddle** è un'applicazione web full-stack sviluppata per la **Traccia 4.D** dell'esame di **Tecnologie Web (A.A. 2025/2026)** presso l'**Università degli Studi di Napoli Federico II** (Corso di Laurea in Informatica).
 
-Il progetto è stato realizzato per l'esame di **Tecnologie Web** presso l'**Università degli Studi di Napoli Federico II** (Corso di Laurea in Informatica).
+Il progetto adotta un'architettura moderna **Back-end REST API (`Node.js + Express + TypeScript + Sequelize + SQLite`)** e **Front-end Single Page Application (`React 18 + TypeScript + Vite`)**, con interfaccia **responsive** in stile **Cyberpunk 2077 / Retro Arcade HUD**.
 
 ---
 
 ## 🌟 Funzionalità Principali
 
-- 🔐 **Autenticazione & Gestione Utenti**: Registratione, login sicuro tramite **JWT (JSON Web Token)** e password cifrate con **Bcrypt**.
-- 🖼️ **Profilo Cyberware & Avatar Upload**: Personalizzazione del profilo con upload di immagini avatar tramite **Multer** e conteggio in tempo reale delle metriche personali.
+- 🔐 **Autenticazione & Gestione Utenti**: Registrazione (username, email, nome, cognome, password), login sicuro tramite **JWT (JSON Web Token)** e password cifrate con **Bcrypt** (`bcryptjs`, cost factor 10).
+- 🖼️ **Profilo & Personalizzazione Account**: Modifica di nome, cognome e bio (`PUT /api/users/profile`), upload avatar tramite **Multer** (allowlist `JPEG`, `PNG`, `GIF`, `WEBP`, limite 2 MB) con anteprima live e riepilogo delle statistiche personali.
 - 🧩 **Creazione Enigmi Regolati**:
-  - Definizione di una **Regex segreta** (nota solo al server e all'autore).
-  - Impostazione di 1 esempio pubblico positivo e 1 negativo visibili a tutti.
-  - Generazione di **vettori di controllo segreti** (fino a 10 stringhe positive e 10 negative).
-- 🕹️ **Console di Hacking & Real-Time Testing**:
-  - Terminali CRT in stile fosfori per verificare le risposte.
-  - Valutazione istantanea del server rispetto al 100% delle stringhe di controllo segrete.
-  - Indicatore di progresso visuale per i match completati.
-- 🏆 **Hall of Fame & Global High Scores**:
-  - Podio Cyberpunk Top 3 in evidenza con trofei pixel Oro, Argento e Bronzo.
-  - Algoritmo di ranking basato su:
-    1. Maggior numero di enigmi distinti risolti.
-    2. Minor numero medio di tentativi per enigma.
-- 📖 **Manuale di Sistema Interattivo**: Guida dettagliata ai protocolli di sfida e alle regole di calcolo del punteggio.
+  - Definizione di una **Regex segreta** (nota solo al server, mai esposta nelle API).
+  - Impostazione di **1 esempio pubblico positivo** e **1 esempio pubblico negativo** visibili a tutti.
+  - Inserimento fino a **10 stringhe di controllo positive** e **10 negative segrete**, salvate in transazione atomica e validate lato server rispetto alla regex segreta.
+- 🕹️ **Risoluzione Sfide & Feedback in Tempo Reale**:
+  - Galleria sfide con ricerca per titolo, descrizione, username o nome/cognome dell'autore e filtri per stato.
+  - Valutazione lato server della regex proposta su tutte le stringhe di controllo segrete, con conteggio esplicito di controlli positivi superati, controlli negativi scartati e stringhe negative soddisfatte erroneamente (`neg_matched_count`).
+  - Blocco dell'auto-risoluzione dei propri enigmi (`403 Forbidden` lato API e badge `TUO ENIGMA` in UI).
+- 🛡️ **Sicurezza Applicativa**:
+  - Difesa **anti-ReDoS multi-livello**: limite lunghezza pattern/stringhe, analisi statica con `safe-regex2` e valutazione in sandbox `node:vm` con timeout di 50 ms.
+  - Hardening Express con `helmet`, politica CORS configurabile, limite payload JSON (`50kb`), rate limiting dedicato su login/registrazione e tentativi (`express-rate-limit`), mascheramento errori `500` in produzione e rimozione dell'email dal profilo pubblico.
+- 🏆 **Classifica Globale (Leaderboard)**:
+  - Podio grafico a gradini **Hologram Stage** Top 3 (Oro, Argento, Bronzo) e tabella completa responsive.
+  - Ordinamento conforme alla traccia:
+    1. Maggior numero di enigmi distinti risolti (`riddles_solved`).
+    2. Minor numero medio di tentativi cronologici fino alla prima risoluzione (`avg_attempts`).
+- 📖 **Accesso Guest & Manuale di Sistema**: Landing page (`/`), guida interattiva al funzionamento del gioco (`/rules`), galleria sfide e classifica consultabili anche dagli utenti non registrati.
 
 ---
 
 ## 🛠️ Stack Tecnologico
 
-### Backend
-- **Linguaggio**: TypeScript (Node.js)
-- **Framework Web**: Express.js
-- **Database & ORM**: SQLite + Sequelize ORM
-- **Autenticazione**: JSON Web Tokens (JWT) + Bcrypt.js
-- **Upload File**: Multer (gestione immagini avatar)
-- **Testing**: Jest + Supertest
+### Back-end (`backend/`)
+- **Runtime & Linguaggio**: Node.js + TypeScript 5
+- **Framework Web**: Express.js 4
+- **Database & ORM**: SQLite (`sqlite3` / `better-sqlite3`) + Sequelize ORM 6
+- **Autenticazione & Sicurezza**: `jsonwebtoken` (JWT), `bcryptjs`, `helmet`, `cors`, `express-rate-limit`, `safe-regex2`, sandbox `node:vm`
+- **Upload File**: Multer 1.4
+- **Testing**: Jest 29 + Supertest 7 (`ts-jest`, SQLite `:memory:`)
 
-### Frontend
-- **Linguaggio**: TypeScript (React 18)
-- **Build Tool**: Vite
-- **Routing**: React Router DOM (v6)
-- **Design System**: Vanilla CSS 3 (Cyberpunk 2077 HUD, neon glow, CRT scanlines, glassmorphism, responsive grid)
-- **Iconografia**: Lucide React + Pixel Icons SVG personalizzate
+### Front-end (`frontend/`)
+- **Libreria UI & Linguaggio**: React 18 + TypeScript 5
+- **Build Tool & Dev Server**: Vite 5 (con proxy `/api` e `/uploads` verso il back-end)
+- **Routing**: React Router DOM v6
+- **HTTP Client**: Fetch API nativa tipizzata (`src/services/api.ts`)
+- **Design System**: Vanilla CSS 3 responsive (Cyberpunk HUD, neon glow, CRT scanlines, media query Desktop/Tablet/Mobile)
+- **Iconografia**: Lucide React + icone SVG pixel personalizzate
+- **Testing End-to-End**: Playwright (`@playwright/test`, Chromium headless)
 
 ---
 
@@ -52,105 +57,201 @@ Il progetto è stato realizzato per l'esame di **Tecnologie Web** presso l'**Uni
 Progetto_Tech_Web/
 ├── backend/
 │   ├── src/
-│   │   ├── config/          # Configurazione database Sequelize / SQLite
-│   │   ├── controllers/     # Controller MVC (Auth, Riddle, Attempt, Profile, Leaderboard)
-│   │   ├── middleware/      # Middleware autenticazione JWT e upload Multer
-│   │   ├── models/          # Modelli Sequelize (User, Riddle, ControlString, Attempt)
-│   │   ├── routes/          # Definizioni delle rotte API REST
-│   │   ├── services/        # Logica di business ed il motore di validazione Regex
-│   │   ├── db/              # Database SQLite e script di seeding dati
-│   │   └── server.ts        # Punto d'ingresso dell'applicazione backend Express
+│   │   ├── config/
+│   │   │   └── env.ts                  # Validazione e gestione centralizzata variabili d'ambiente
+│   │   ├── controllers/
+│   │   │   ├── authController.ts       # Registrazione, login e profilo sessione (/api/auth)
+│   │   │   ├── riddleController.ts     # CRUD enigmi e invio/storico tentativi (/api/riddles)
+│   │   │   ├── userController.ts       # Profilo personale, stats pubbliche e upload avatar (/api/users)
+│   │   │   └── leaderboardController.ts# Endpoint classifica globale (/api/leaderboard)
+│   │   ├── db/
+│   │   │   ├── database.ts             # Istanza Sequelize / SQLite (file locale o :memory: in test)
+│   │   │   └── seed.ts                 # Seeding dati demo validati tramite regexService
+│   │   ├── middlewares/
+│   │   │   ├── authMiddleware.ts       # Verifica Bearer JWT (obbligatoria e opzionale)
+│   │   │   ├── errorHandler.ts         # Gestione centralizzata errori HTTP/Multer/CORS
+│   │   │   ├── rateLimitMiddleware.ts  # Rate limiting su autenticazione e tentativi
+│   │   │   └── uploadMiddleware.ts     # Validazione MIME/estensione e salvataggio avatar Multer
+│   │   ├── models/                     # Modelli Sequelize (User, Riddle, ControlString, Attempt, index)
+│   │   ├── routes/                     # Router Express REST (/api/auth, /api/riddles, /api/users, /api/leaderboard)
+│   │   ├── services/
+│   │   │   ├── regexService.ts         # Validazione sintattica, difesa anti-ReDoS e motore tentativi
+│   │   │   └── leaderboardService.ts   # Calcolo metriche e ordinamento classifica globale
+│   │   ├── types/
+│   │   │   └── express.d.ts            # Estensione tipizzata di Express.Request (req.user)
+│   │   ├── app.ts                      # Configurazione applicazione Express (middleware e rotte)
+│   │   └── server.ts                   # Bootstrap database e avvio server HTTP
+│   ├── tests/
+│   │   ├── api.test.ts                 # Test integrazione API REST (auth, enigmi, tentativi, 401/403)
+│   │   ├── leaderboard.test.ts         # Unit test formula media tentativi e ordinamento classifica
+│   │   ├── regexService.test.ts        # Unit test validazione regex e protezione anti-ReDoS
+│   │   └── security.test.ts            # Test sicurezza (helmet, CORS, rate limit, upload, privacy)
+│   ├── .env.example                    # Template variabili d'ambiente del back-end
+│   ├── jest.config.js
 │   ├── package.json
 │   └── tsconfig.json
 │
 ├── frontend/
 │   ├── src/
-│   │   ├── components/      # Componenti riutilizzabili (Navbar, Footer, PixelIcons)
-│   │   ├── context/         # AuthContext per la gestione dello stato di autenticazione
-│   │   ├── pages/           # Pagine dell'applicazione (Home, Riddles, Detail, Create, Leaderboard, Profile, Rules)
-│   │   ├── services/        # Client API HTTP Axios/Fetch per interagire col Backend
-│   │   ├── types/           # Interfacce TypeScript condivise (User, Riddle, Attempt, LeaderboardEntry)
-│   │   ├── App.tsx          # Router principale e rotte protette
-│   │   ├── index.css        # Cuore del Design System Cyberpunk 2077 HUD
-│   │   └── main.tsx         # Entry point React
+│   │   ├── components/                 # AuthModal, Navbar (con menu mobile), Footer, PixelIcons
+│   │   ├── context/
+│   │   │   └── AuthContext.tsx         # Stato globale autenticazione e persistenza JWT
+│   │   ├── pages/                      # Home, Rules, Riddles, RiddleDetail, CreateRiddle, Leaderboard, Profile
+│   │   ├── services/
+│   │   │   └── api.ts                  # Client HTTP Fetch tipizzato con gestione Bearer token
+│   │   ├── types/
+│   │   │   └── index.ts                # Interfacce TypeScript condivise
+│   │   ├── App.tsx                     # Router SPA principale e rotte protette
+│   │   ├── index.css                   # Design System Cyberpunk HUD + layout responsive
+│   │   └── main.tsx                    # Entry point React
+│   ├── tests/
+│   │   └── e2e.spec.js                 # Suite di 12 test End-to-End Playwright
+│   ├── index.html
+│   ├── playwright.config.js            # Configurazione Playwright con server isolati in NODE_ENV=test
+│   ├── vite.config.js                  # Configurazione Vite + proxy /api e /uploads
 │   ├── package.json
 │   └── tsconfig.json
 │
-├── COME_FUNZIONA.md         # Documentazione dettagliata sull'architettura ed il funzionamento
-└── README.md                # Questo file
+├── COME_FUNZIONA.md                    # Documentazione tecnica approfondita su architettura e algoritmi
+└── README.md                           # Guida all'installazione, configurazione ed esecuzione
 ```
 
 ---
 
-## 🚀 Requisiti e Guida all'Installazione
+## 🚀 Prerequisiti e Installazione Locale
 
 ### Prerequisiti
-- **Node.js** (versione `>= 18.x`)
-- **npm** (versione `>= 9.x`)
+- **Node.js** `>= 18.x` (consigliato Node 20 LTS)
+- **npm** `>= 9.x`
+
+> 💡 **Nota per Windows / PowerShell**: se PowerShell blocca gli script `.ps1` (*ExecutionPolicy*), usa `npm.cmd` e `npx.cmd` al posto di `npm` / `npx` (es. `npm.cmd run dev`), oppure esegui nel terminale corrente `Set-ExecutionPolicy -Scope Process -ExecutionPolicy Bypass`.
 
 ---
 
-### 1. Configurazione Backend
+### 1. Configurazione Variabili d'Ambiente (`backend/.env`)
 
-1. Entra nella cartella `backend`:
+In modalità sviluppo (`NODE_ENV=development`), il back-end dispone di valori di fallback sicuri per l'avvio immediato. Per personalizzare la configurazione — e **obbligatoriamente in produzione** — copia il template `backend/.env.example` in `backend/.env`:
+
+```bash
+cp backend/.env.example backend/.env
+```
+*(su Windows PowerShell: `Copy-Item backend\.env.example backend\.env`)*
+
+| Variabile | Default | Descrizione |
+| :--- | :--- | :--- |
+| `PORT` | `5000` | Porta HTTP del server Express |
+| `NODE_ENV` | `development` | Ambiente di esecuzione (`development`, `test`, `production`) |
+| `JWT_SECRET` | *(fallback dev)* | Chiave segreta per firmare i token JWT (**obbligatoria e ≥ 32 caratteri in produzione**) |
+| `JWT_EXPIRES_IN` | `7d` | Durata validità dei token JWT (es. `12h`, `1d`, `7d`) |
+| `DB_PATH` | `./data/regexriddle.db` | Percorso del file SQLite (`:memory:` automatico quando `NODE_ENV=test`) |
+| `CORS_ORIGIN` | `http://localhost:5173,http://127.0.0.1:5173` | Origini CORS consentite (separate da virgola) |
+| `RATE_LIMIT_AUTH_WINDOW_MS` | `900000` | Finestra temporale rate limiting login/registrazione (ms, default 15 min) |
+| `RATE_LIMIT_AUTH_MAX` | `20` | Numero massimo richieste auth per finestra temporale |
+| `RATE_LIMIT_ATTEMPT_WINDOW_MS` | `60000` | Finestra temporale rate limiting tentativi di risoluzione (ms, default 1 min) |
+| `RATE_LIMIT_ATTEMPT_MAX` | `30` | Numero massimo tentativi di risoluzione per finestra temporale |
+
+---
+
+### 2. Avvio del Back-end
+
+1. Entra nella directory `backend` e installa le dipendenze:
    ```bash
    cd backend
-   ```
-2. Installa le dipendenze:
-   ```bash
    npm install
    ```
-3. Avvia il database di test e popula i dati iniziali (seeding):
+2. Inizializza il database SQLite con i dati demo validati:
    ```bash
    npm run seed
    ```
-4. Avvia il server in modalità sviluppo (porta `5000`):
+3. Avvia il server in modalità sviluppo (porta `5000` con hot-reload):
    ```bash
    npm run dev
    ```
-
-> 💡 **Nota per Windows / PowerShell**: Se riscontri un errore di *ExecutionPolicy* (`script disabilitati nel sistema`), puoi eseguire i comandi usando `npm.cmd` (es: `npm.cmd run dev`) oppure abilitare la politica nel terminale PowerShell con `Set-ExecutionPolicy -Scope Process -ExecutionPolicy Bypass`.
+   *In alternativa, per compilare e avviare in modalità produzione:*
+   ```bash
+   npm run build
+   npm start
+   ```
+   Verifica rapida dello stato del server: `http://localhost:5000/api/health`.
 
 ---
 
-### 2. Configurazione Frontend
+### 3. Avvio del Front-end
 
-1. Apri un nuovo terminale ed entra nella cartella `frontend`:
+1. Apri un secondo terminale, entra nella directory `frontend` e installa le dipendenze:
    ```bash
    cd frontend
-   ```
-2. Installa le dipendenze:
-   ```bash
    npm install
    ```
-3. Avvia il server di sviluppo Vite (porta `5173` o `5175`):
+2. Avvia il server di sviluppo Vite (porta `5173`, con proxy automatico su `/api` e `/uploads` verso `http://localhost:5000`):
    ```bash
    npm run dev
    ```
-4. Apri il browser all'indirizzo mostrato nel terminale (es. `http://localhost:5173`).
+3. Apri il browser su **`http://localhost:5173`**.
 
+*(Per generare il bundle di produzione del front-end: `npm run build`, anteprima locale con `npm run preview`.)*
 
 ---
 
-## 🧪 Esecuzione dei Test
+## 👥 Dati Demo e Credenziali (`npm run seed`)
 
-Per eseguire la suite di test automatizzati del Backend:
+Lo script `npm run seed` popola il database SQLite (`backend/data/regexriddle.db`) con:
+- **4 profili completi** (con nome, cognome e bio),
+- **5 enigmi** (`SOLO NUMERI DI 4 CIFRE`, `MATCH EMAIL`, `HEX COLOR CODES`, `DATA ISO (YYYY-MM-DD)`, `TARGA ITALIANA`), ciascuno validato automaticamente da `regexService`,
+- **14 tentativi misti** (falliti e risolti) che generano un podio realistico con tie-breaker sulla media dei tentativi.
+
+Tutti gli account demo condividono la password **`Password123!`**:
+
+| Username | Email | Nome e Cognome | Stato iniziale in classifica |
+| :--- | :--- | :--- | :--- |
+| `luigi_code` | `luigi@regexriddle.it` | Luigi Bianchi | `#1` — 3 risolti, media `1.33` |
+| `peach_script` | `peach@regexriddle.it` | Chiara Esposito | `#2` — 2 risolti, media `1.50` |
+| `gigi` | `gigi@regexriddle.it` | Gigi Verdi | `#3` — 2 risolti, media `2.00` |
+| `mario_dev` | `mario@regexriddle.it` | Mario Rossi | `#4` — 1 risolto, media `1.00` |
+
+---
+
+## 🧪 Esecuzione dei Test Automatici
+
+### 1. Test Back-end — Jest + Supertest (31 test su 4 suite)
+
+Coprono API REST (`api.test.ts`), formula e ordinamento classifica (`leaderboard.test.ts`), validazione regex e difesa anti-ReDoS (`regexService.test.ts`), sicurezza Express/CORS/rate-limit/upload/privacy (`security.test.ts`).
+I test girano in isolamento su **SQLite `:memory:`** (`NODE_ENV=test`) e non modificano mai il database locale `backend/data/regexriddle.db`.
 
 ```bash
 cd backend
 npm test
 ```
 
+### 2. Test End-to-End — Playwright (12 test automatici)
+
+Coprono l'intero ciclo di vita utente nel browser Chromium: landing page e pagina regole per guest, registrazione, logout/login reali, modifica profilo e upload avatar PNG reale, creazione enigma con stringhe di controllo segrete, blocco auto-risoluzione, ricerca per titolo/autore in galleria, risoluzione da parte di un secondo utente con verifica feedback dettagliato (`neg_matched_count`) e aggiornamento classifica, responsività mobile `375×667` senza overflow orizzontale e protezione anti-ReDoS in UI.
+
+1. Alla prima esecuzione (se Chromium di Playwright non è ancora presente sulla macchina), installa il browser:
+   ```bash
+   cd frontend
+   npx playwright install chromium
+   ```
+2. Esegui la suite completa:
+   ```bash
+   npm run test:e2e
+   ```
+
+> **Isolamento automatico**: `playwright.config.js` avvia automaticamente un'istanza dedicata di back-end (`NODE_ENV=test`, SQLite `:memory:`, rate limiting disabilitato) sulla porta `5050` e del front-end Vite sulla porta `5174`. Non è necessario avviare manualmente i server prima di lanciare `npm run test:e2e`, né i dati demo locali vengono alterati.
+
 ---
 
-## 📘 Documentazione Dettagliata
+## 📘 Documentazione Tecnica
 
-Per una spiegazione approfondita sull'architettura MVC, il funzionamento del motore di matching Regex segreto e l'algoritmo della classifica, consulta il file:
+Per un approfondimento su modello dati ER, motore anti-ReDoS, algoritmo di valutazione dei tentativi, formula della classifica e flussi end-to-end, consulta:
 👉 **[COME_FUNZIONA.md](./COME_FUNZIONA.md)**
 
 ---
 
-## 👨‍💻 Autore e Crediti
+## 👨‍💻 Autore e Riferimenti Accademici
 
-- **Corso**: Tecnologie Web (Laurea in Informatica)
+- **Studente**: Luigi De Falchi
+- **Matricola**: `N86004546`
+- **Traccia**: `4.D — WebTech's RegexRiddle`
+- **Insegnamento**: Tecnologie Web (A.A. 2025/2026) — Corso di Laurea in Informatica
 - **Ateneo**: Università degli Studi di Napoli Federico II
