@@ -859,55 +859,192 @@ button, input, textarea, select {
   margin-top: 0.4rem;
 }
 
-/* Cyber Top 3 Podium */
-.podium-grid {
-  display: grid;
-  grid-template-columns: repeat(3, 1fr);
-  gap: 1.5rem;
+/* Cyber Top 3 Hologram Stage Podium */
+.podium-stage {
+  background:
+    radial-gradient(circle at 50% 0%, rgba(0, 240, 255, 0.1), transparent 62%),
+    linear-gradient(180deg, #0b1121 0%, #050811 100%);
+  border: 1px solid rgba(0, 240, 255, 0.25);
+  border-radius: var(--radius-lg);
+  padding: 2rem 1.75rem 1.75rem;
   margin-bottom: 2.5rem;
-  align-items: flex-end;
+  box-shadow: 0 0 24px rgba(0, 240, 255, 0.12);
 }
 
-.podium-card {
-  background: #090e1a;
-  border-radius: var(--radius-lg);
-  padding: 1.5rem;
-  text-align: center;
-  position: relative;
-  border: 2px solid transparent;
+.podium-holo-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 1.5rem;
+  align-items: end;
+}
+
+.podium-holo-empty {
+  min-width: 0;
+}
+
+.podium-holo-slot {
   display: flex;
   flex-direction: column;
   align-items: center;
-  justify-content: space-between;
-  transition: all 0.3s ease;
+  justify-content: flex-end;
+  min-width: 0;
+  --slot-border: var(--neon-cyan);
+  --slot-text: var(--neon-cyan);
+  --slot-soft: rgba(0, 240, 255, 0.14);
+  --slot-glow: rgba(0, 240, 255, 0.28);
+  --slot-height: 76px;
 }
 
-.podium-card-gold {
-  border-color: var(--neon-gold);
-  background: linear-gradient(180deg, #181504 0%, #090e1a 100%);
-  box-shadow: 0 0 25px rgba(234, 179, 8, 0.4), inset 0 0 15px rgba(234, 179, 8, 0.1);
-  transform: scale(1.05);
-  z-index: 3;
+.podium-holo-gold {
+  --slot-border: var(--neon-gold);
+  --slot-text: #fde047;
+  --slot-soft: rgba(234, 179, 8, 0.18);
+  --slot-glow: rgba(234, 179, 8, 0.36);
+  --slot-height: 118px;
 }
 
-.podium-card-silver {
-  border-color: var(--neon-green);
-  background: linear-gradient(180deg, #041812 0%, #090e1a 100%);
-  box-shadow: 0 0 20px rgba(16, 185, 129, 0.3), inset 0 0 12px rgba(16, 185, 129, 0.08);
+.podium-holo-silver {
+  --slot-border: var(--neon-green);
+  --slot-text: #34d399;
+  --slot-soft: rgba(16, 185, 129, 0.16);
+  --slot-glow: rgba(16, 185, 129, 0.28);
+  --slot-height: 86px;
 }
 
-.podium-card-bronze {
-  border-color: var(--neon-purple);
-  background: linear-gradient(180deg, #150524 0%, #090e1a 100%);
-  box-shadow: 0 0 20px rgba(168, 85, 247, 0.3), inset 0 0 12px rgba(168, 85, 247, 0.08);
+.podium-holo-bronze {
+  --slot-border: var(--neon-purple);
+  --slot-text: #d8b4fe;
+  --slot-soft: rgba(168, 85, 247, 0.16);
+  --slot-glow: rgba(168, 85, 247, 0.28);
+  --slot-height: 62px;
 }
 
-.podium-rank-badge {
+.podium-holo-player {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  width: 100%;
+  min-width: 0;
+  margin-bottom: 0.75rem;
+}
+
+.podium-holo-avatar-wrap {
+  position: relative;
+  margin-bottom: 0.55rem;
+}
+
+.podium-holo-avatar {
+  width: 58px;
+  height: 58px;
+  border-radius: 50%;
+  border: 2px solid var(--slot-border);
+  background: #0b1224;
+  color: var(--slot-text);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
   font-family: var(--font-hud);
-  font-size: 1.4rem;
   font-weight: 900;
-  letter-spacing: 1px;
-  margin-bottom: 0.5rem;
+  font-size: 1.3rem;
+  box-shadow: 0 0 18px var(--slot-glow), inset 0 0 10px var(--slot-soft);
+}
+
+.podium-holo-gold .podium-holo-avatar {
+  width: 72px;
+  height: 72px;
+  font-size: 1.6rem;
+}
+
+.podium-holo-trophy {
+  position: absolute;
+  top: -8px;
+  right: -8px;
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  background: #050811;
+  border: 1.5px solid var(--slot-border);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow: 0 0 10px var(--slot-glow);
+}
+
+.podium-holo-username {
+  width: 100%;
+  max-width: 100%;
+  font-size: 1.05rem;
+  font-weight: 800;
+  color: #ffffff;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.podium-holo-gold .podium-holo-username {
+  font-size: 1.18rem;
+}
+
+.podium-holo-solved {
+  margin-top: 0.2rem;
+  font-family: var(--font-hud);
+  font-size: 0.8rem;
+  font-weight: 700;
+  color: var(--slot-text);
+}
+
+.podium-holo-pedestal {
+  width: 100%;
+}
+
+.podium-holo-top {
+  height: 12px;
+  width: 100%;
+  background: var(--slot-border);
+  opacity: 0.55;
+  clip-path: polygon(10% 0%, 90% 0%, 100% 100%, 0% 100%);
+}
+
+.podium-holo-body {
+  height: var(--slot-height);
+  width: 100%;
+  border: 2px solid var(--slot-border);
+  border-top: none;
+  border-radius: 0 0 var(--radius-md) var(--radius-md);
+  background:
+    repeating-linear-gradient(
+      0deg,
+      rgba(255, 255, 255, 0.03) 0px,
+      rgba(255, 255, 255, 0.03) 1px,
+      transparent 1px,
+      transparent 4px
+    ),
+    linear-gradient(180deg, var(--slot-soft) 0%, #060912 100%);
+  box-shadow: 0 0 22px var(--slot-glow), inset 0 0 14px var(--slot-soft);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 0.25rem;
+  padding: 0.4rem;
+}
+
+.podium-holo-rank {
+  font-family: var(--font-hud);
+  font-size: 1.75rem;
+  font-weight: 900;
+  line-height: 1;
+  color: var(--slot-text);
+  text-shadow: 0 0 12px var(--slot-glow);
+}
+
+.podium-holo-avg {
+  font-family: var(--font-hud);
+  font-size: 0.8rem;
+  font-weight: 700;
+  color: var(--neon-cyan);
 }
 
 /* Cyber HUD Badges */
@@ -1058,15 +1195,6 @@ button, input, textarea, select {
   .grid-3 {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
-
-  .podium-grid {
-    grid-template-columns: 1fr;
-    align-items: stretch;
-  }
-
-  .podium-card-gold {
-    transform: none;
-  }
 }
 
 @media (max-width: 900px) {
@@ -1155,6 +1283,62 @@ button, input, textarea, select {
   .cards-grid,
   .grid-3 {
     grid-template-columns: 1fr;
+  }
+
+  .podium-stage {
+    padding: 1.25rem 0.65rem 1rem;
+  }
+
+  .podium-holo-grid {
+    gap: 0.55rem;
+  }
+
+  .podium-holo-gold {
+    --slot-height: 84px;
+  }
+
+  .podium-holo-silver {
+    --slot-height: 62px;
+  }
+
+  .podium-holo-bronze {
+    --slot-height: 46px;
+  }
+
+  .podium-holo-avatar {
+    width: 44px;
+    height: 44px;
+    font-size: 1rem;
+  }
+
+  .podium-holo-gold .podium-holo-avatar {
+    width: 52px;
+    height: 52px;
+    font-size: 1.2rem;
+  }
+
+  .podium-holo-trophy {
+    width: 22px;
+    height: 22px;
+    top: -6px;
+    right: -6px;
+  }
+
+  .podium-holo-username,
+  .podium-holo-gold .podium-holo-username {
+    font-size: 0.8rem;
+  }
+
+  .podium-holo-solved {
+    font-size: 0.72rem;
+  }
+
+  .podium-holo-rank {
+    font-size: 1.25rem;
+  }
+
+  .podium-holo-avg {
+    font-size: 0.72rem;
   }
 
   .modal-overlay {
