@@ -23,7 +23,7 @@
 | **Fase 1** | Architettura & Requisiti Generali (Sez. 3) | ✅ Completata | Full-stack REST + SPA + Responsive verificata su Desktop/Tablet/Mobile (`v0.1-phase1-responsive`) |
 | **Fase 2** | Funzionalità Traccia 4.D RegexRiddle | ✅ Completata | Auto-risoluzione bloccata, profilo personalizzabile, feedback negativo chiaro, media classifica corretta (`v0.2-phase2-core`) |
 | **Fase 3** | Sicurezza & Qualità Tecnica (Sez. 3, 8) | ✅ Completata | Anti-ReDoS (`safe-regex2` + timeout `vm`), `helmet`, CORS, rate limiting, `.env.example`, hardening upload/errorHandler/privacy (`v0.3-phase3-security`) |
-| **Fase 4** | Dati Demo & Test E2E (Sez. 3, 7) | 🔴 Da sistemare | 11 test E2E scritti ma **disallineati** dalla UI Cyberpunk; `seed.ts` ha esempi sporchi |
+| **Fase 4** | Dati Demo & Test E2E (Sez. 3, 7) | ✅ Completata | Seed demo validato (4 profili, 5 enigmi, 14 tentativi), fix card `RiddlesPage`, 31/31 test Jest e **12/12 test E2E Playwright** isolati (`v0.4-phase4-e2e`) |
 | **Fase 5** | Documentazione & Consegna ZIP (Sez. 5) | ⬜ Da fare | Aggiornare `README.md`, creare PDF 1 pagina, impacchettare ZIP pulito, inviare su Filesender |
 | **Fase 6** | Scritto & Discussione Orale (Sez. 6–9) | ⬜ Da fare | Superamento scritto, prenotazione WebDocenti, demo live e ripasso codice |
 
@@ -95,24 +95,24 @@ Legenda: `[x]` Completato e verificato nel codice · `[ ]` Da fare / da corregge
 
 ### 4.1 Dati di esempio per la demo (Sez. 7)
 - [x] Script di seeding automatizzato (`backend/src/db/seed.ts`, eseguibile con `npm run seed`).
-- [ ] **Pulire e arricchire i dati demo in `backend/src/db/seed.ts`** *(priorità alta)*:
-  - Attualmente `public_pos_example` nei 3 enigmi seedati contiene valori multi-riga incoerenti con le rispettive regex (es. `'11234\n12336...'` per `^[0-9]{4}$`, `'luigiemail.com'` nell'esempio positivo delle email, `'#RRGGBB'` nei colori HEX!).
-  - Correggere tutti gli esempi pubblici rendendoli validi e coerenti con le regex segrete, e aggiungere magari 1–2 enigmi in più + qualche tentativo misto (fallito/risolto) per una classifica realistica alla demo.
+- [x] **Pulire e arricchire i dati demo in `backend/src/db/seed.ts`**:
+  - Corretti tutti gli esempi pubblici nei 3 enigmi esistenti e aggiunti 2 nuovi enigmi (`DATA ISO (YYYY-MM-DD)` e `TARGA ITALIANA`, totale 5 enigmi con 4–5 stringhe positive e 4–5 negative ciascuno), tutti validati automaticamente tramite `regexService` durante il seeding.
+  - Arricchiti i 4 profili utente demo (`first_name`, `last_name`, `bio`) e aggiunti 14 tentativi misti (falliti + risolti, nel rispetto del blocco anti auto-risoluzione) valutati con `regexService.evaluateAttempt`, generando un podio realistico con tie-breaker (`luigi_code` #1, `peach_script` #2, `gigi` #3, `mario_dev` #4).
+  - Sistemate le card in `frontend/src/pages/RiddlesPage.tsx` per mostrare `✓` esempio positivo e `✗` esempio negativo puliti (rimossa duplicazione 4× di `getExampleLines`).
 
 ### 4.2 Test Backend (API / Integrazione)
 - [x] **12 test automatici Jest + Supertest** in `backend/tests/api.test.ts` (health, auth, validazione creazione enigma, tentativi errati/corretti, classifica).
 - [x] **Aggiornare `backend/tests/api.test.ts` e suite backend**: suite Jest + Supertest estesa a **31/31 test verdi** su 4 file (`api.test.ts`, `leaderboard.test.ts`, `regexService.test.ts`, `security.test.ts`), isolata su SQLite `:memory:` in `NODE_ENV=test` (non sovrascrive più `regexriddle.db`), coprendo auto-risoluzione `403`, `neg_matched_count`, profilo, formula classifica, `401` guest, anti-ReDoS, `helmet`, CORS, rate limiting, upload e privacy.
 
 ### 4.3 Test End-to-End Automatici (Requisito obbligatorio: ≥ 10 test E2E)
-- [x] **Setup Playwright** configurato in `frontend/playwright.config.js` con 11 test scritti in `frontend/tests/e2e.spec.js`.
-- [ ] **Allineare `frontend/tests/e2e.spec.js` alla nuova UI Cyberpunk** *(priorità alta — al momento i test falliscono!)*:
-  - Test 1: aggiornare testi attesi (`'Metti alla prova le tue abilità'` → testi attuali di `HomePage.tsx`, link `'Esplora Enigmi'` → `'ESPLORA LE SFIDE'`).
-  - Test 2: aggiornare testi attesi di `RulesPage.tsx` (`'MANUALE REGEXRIDDLE'`, `'L\'OBIETTIVO DEL GIOCO'`, `'COME CREARE UNA SFIDA'`).
-  - Test 5: aggiornare testo atteso di `ProfilePage.tsx` (`'CARICA AVATAR CYBERWARE'`) e valutare un test reale di upload avatar.
-  - Test 6–9: verificare selettori di `CreateRiddlePage.tsx`, `RiddlesPage.tsx` (`.riddle-card` invece di `.glass-card`), `RiddleDetailPage.tsx` (bottone `'INVIA RISPOSTA'` invece di `'Invia'`, badge `'RISOLTO CON SUCCESSO'` invece di `'Enigma Risolto!'`). Se si blocca l'auto-risoluzione, usare un secondo utente per i Test 8 e 9.
-  - Test 10: verificare titolo attuale di `LeaderboardPage.tsx`.
-  - Test 11: verificare responsive mobile (es. assenza overflow orizzontale + visibilità elementi chiave).
-- [ ] **Eseguire tutta la suite Playwright** (`npm run test:e2e`) e confermare almeno **10/10 test E2E verdi** senza flaky failure.
+- [x] **Setup Playwright** configurato in `frontend/playwright.config.js` e `frontend/vite.config.js` con backend isolato in `NODE_ENV=test` (SQLite `:memory:`, rate limiting disabilitato) su porte dedicate (`5050`/`5174`, `reuseExistingServer` opt-in via `PW_REUSE_SERVER=true`), senza mai sporcare `backend/data/regexriddle.db` né confliggere coi server locali.
+- [x] **Allineare ed estendere `frontend/tests/e2e.spec.js` alla nuova UI Cyberpunk** (**12 test E2E**):
+  - Test 1–2: landing page (`REGULATED EXPRESSION` / `CHALLENGE MATRIX`, `ESPLORA LE SFIDE`, `MANUALE DI SISTEMA`) e pagina regole (`MANUALE REGEXRIDDLE`).
+  - Test 3–5: registrazione autore, logout + re-login reali, modifica profilo (`first_name`/`last_name`/`bio`) con persistenza dopo reload, upload avatar PNG reale con verifica `naturalWidth > 0` e cleanup automatico.
+  - Test 6–7: creazione enigma con pulsante `ADD` per stringhe di controllo + verifica blocco auto-risoluzione (`TUO ENIGMA`, assenza form), ricerca in galleria aprendo `FILTRI` e verifica card `.riddle-card` con esempi `✓`/`✗`.
+  - Test 8–10: secondo utente risolutore, tentativo errato con verifica feedback negativo dettagliato (`neg_matched_count`, `FAILED`), soluzione corretta (`RISOLTO CON SUCCESSO`, `SOLVED`) e classifica globale (`CLASSIFICA GIOCATORI`, `1` risolto, media `2.0`, autore escluso).
+  - Test 11–12: responsività mobile `375×667` con **0 overflow orizzontale** su `/`, `/riddles`, `/leaderboard` e menu hamburger funzionante + protezione anti-ReDoS in UI su `CreateRiddlePage` (`(a+)+$` bloccata con banner `role="alert"`).
+- [x] **Eseguire tutta la suite Playwright** (`cd frontend; npm.cmd run test:e2e`): **12/12 test E2E verdi** in ~19s, deterministici e ripetibili senza flaky failure.
 
 ---
 
