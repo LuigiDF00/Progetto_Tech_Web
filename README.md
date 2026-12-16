@@ -116,6 +116,7 @@ Progetto_Tech_Web/
 │   └── tsconfig.json
 │
 ├── docker-compose.yml                  # Orchestrazione container back-end + front-end con volumi persistenti
+├── N86004546-luigi-de-falchi.pdf       # Scheda di presentazione del progetto (1 pagina)
 ├── COME_FUNZIONA.md                    # Documentazione tecnica approfondita su architettura e algoritmi
 └── README.md                           # Guida all'installazione, configurazione ed esecuzione
 ```
