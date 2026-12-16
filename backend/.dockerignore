@@ -1,0 +1,12 @@
+node_modules
+dist
+data
+uploads
+tests
+coverage
+.env
+.env.*
+!.env.example
+*.db
+*.sqlite
+npm-debug.log*

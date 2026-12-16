@@ -1,0 +1,10 @@
+node_modules
+dist
+tests
+test-results
+playwright-report
+blob-report
+playwright.config.js
+.env
+.env.*
+npm-debug.log*

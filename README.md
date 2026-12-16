@@ -87,6 +87,7 @@ Progetto_Tech_Web/
 │   │   ├── regexService.test.ts        # Unit test validazione regex e protezione anti-ReDoS
 │   │   └── security.test.ts            # Test sicurezza (helmet, CORS, rate limit, upload, privacy)
 │   ├── .env.example                    # Template variabili d'ambiente del back-end
+│   ├── Dockerfile                      # Build multi-stage container back-end (Node 20)
 │   ├── jest.config.js
 │   ├── package.json
 │   └── tsconfig.json
@@ -106,12 +107,15 @@ Progetto_Tech_Web/
 │   │   └── main.tsx                    # Entry point React
 │   ├── tests/
 │   │   └── e2e.spec.js                 # Suite di 12 test End-to-End Playwright
+│   ├── Dockerfile                      # Build multi-stage container front-end (Vite + Nginx)
+│   ├── nginx.conf                      # Configurazione Nginx SPA fallback + reverse proxy /api e /uploads
 │   ├── index.html
 │   ├── playwright.config.js            # Configurazione Playwright con server isolati in NODE_ENV=test
 │   ├── vite.config.js                  # Configurazione Vite + proxy /api e /uploads
 │   ├── package.json
 │   └── tsconfig.json
 │
+├── docker-compose.yml                  # Orchestrazione container back-end + front-end con volumi persistenti
 ├── COME_FUNZIONA.md                    # Documentazione tecnica approfondita su architettura e algoritmi
 └── README.md                           # Guida all'installazione, configurazione ed esecuzione
 ```
@@ -190,6 +194,23 @@ cp backend/.env.example backend/.env
 3. Apri il browser su **`http://localhost:5173`**.
 
 *(Per generare il bundle di produzione del front-end: `npm run build`, anteprima locale con `npm run preview`.)*
+
+---
+
+## 🐳 Avvio Rapido con Docker (Opzionale)
+
+Se preferisci eseguire back-end e front-end in container isolati senza installare Node.js localmente (requisito: **Docker** + **Docker Compose**):
+
+1. Dalla root del progetto, costruisci e avvia entrambi i servizi:
+   ```bash
+   docker compose up --build
+   ```
+2. Al primo avvio il container `backend` popola automaticamente il database SQLite con i dati demo (`dist/db/seed.js`) su un volume Docker persistente, mentre il container `frontend` (Nginx) espone la SPA su **`http://localhost:5173`** facendo reverse proxy su `/api` e `/uploads`.
+3. Per arrestare i container:
+   ```bash
+   docker compose down
+   ```
+   *(aggiungi `-v` per rimuovere anche i volumi di database e avatar e ripartire da uno stato pulito; per rieseguire il seed a caldo: `docker compose exec backend node dist/db/seed.js`).*
 
 ---
 
