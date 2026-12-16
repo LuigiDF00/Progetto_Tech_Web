@@ -1,4 +1,4 @@
-import React, { useState, FormEvent } from 'react';
+import React, { useState, useEffect, useRef, FormEvent } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { api } from '../services/api';
 import { useAuth } from '../context/AuthContext';
@@ -19,6 +19,13 @@ export default function CreateRiddlePage() {
 
   const [error, setError] = useState<string>('');
   const [submitting, setSubmitting] = useState<boolean>(false);
+  const errorBannerRef = useRef<HTMLDivElement | null>(null);
+
+  useEffect(() => {
+    if (error && errorBannerRef.current) {
+      errorBannerRef.current.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+    }
+  }, [error]);
 
   const handlePosChange = (index: number, value: string) => {
     const updated = [...controlPosStrings];
@@ -103,12 +110,6 @@ export default function CreateRiddlePage() {
         </p>
       </div>
 
-      {error && (
-        <div className="alert alert-error" style={{ marginBottom: '1.5rem' }}>
-          <AlertCircle size={18} /> <span>{error}</span>
-        </div>
-      )}
-
       <form onSubmit={handleSubmit}>
         {/* Step 1: Info Generali */}
         <div className="cyber-stat-card" style={{ marginBottom: '1.5rem', padding: 'clamp(1.1rem, 3.5vw, 1.8rem)' }}>
@@ -142,7 +143,7 @@ export default function CreateRiddlePage() {
 
           <div className="form-group">
             <label className="form-label" style={{ color: 'var(--neon-pink)', fontFamily: 'var(--font-hud)', fontSize: '0.8rem' }}>
-              REGULATION EXPR. SEGRETA (AUTORE)
+              REGULAR EXPR. SEGRETA (AUTORE)
             </label>
             <input
               type="text"
@@ -268,6 +269,12 @@ export default function CreateRiddlePage() {
             </div>
           </div>
         </div>
+
+        {error && (
+          <div ref={errorBannerRef} role="alert" className="alert alert-error" style={{ marginBottom: '1.2rem' }}>
+            <AlertCircle size={18} /> <span>{error}</span>
+          </div>
+        )}
 
         <button type="submit" className="btn btn-pill-pink" style={{ width: '100%', padding: '1rem', fontSize: '1rem' }} disabled={submitting}>
           <CheckCircle2 size={20} /> {submitting ? 'PUBBLICAZIONE IN CORSO...' : 'PUBBLICA ENIGMA IN RETE'}

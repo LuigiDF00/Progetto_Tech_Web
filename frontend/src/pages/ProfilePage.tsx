@@ -4,6 +4,13 @@ import { api } from '../services/api';
 import { Upload, CheckCircle2, AlertCircle, Trophy, Puzzle, History, Shield, UserCog, Save } from 'lucide-react';
 import { User as UserType } from '../types';
 
+const ALLOWED_AVATAR_MIME_TYPES = new Set([
+  'image/jpeg',
+  'image/png',
+  'image/gif',
+  'image/webp'
+]);
+
 export default function ProfilePage() {
   const { user, loading: authLoading, updateUserProfile } = useAuth();
   const [profileStats, setProfileStats] = useState<UserType | null>(null);
@@ -41,13 +48,24 @@ export default function ProfilePage() {
     fetchProfileData();
   }, [user?.id]);
 
+  useEffect(() => {
+    return () => {
+      if (previewUrl) {
+        URL.revokeObjectURL(previewUrl);
+      }
+    };
+  }, [previewUrl]);
+
   const handleFileChange = (e: ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
     if (file) {
       setSelectedFile(file);
-      setPreviewUrl(URL.createObjectURL(file));
+      setPreviewUrl(ALLOWED_AVATAR_MIME_TYPES.has(file.type) ? URL.createObjectURL(file) : null);
       setUploadMessage('');
       setUploadError('');
+    } else {
+      setSelectedFile(null);
+      setPreviewUrl(null);
     }
   };
 
@@ -69,7 +87,9 @@ export default function ProfilePage() {
       updateUserProfile({ avatar_url: response.avatar_url });
       setProfileStats((prev) => prev ? { ...prev, avatar_url: response.avatar_url } : null);
       setSelectedFile(null);
+      setPreviewUrl(null);
     } catch (err: any) {
+      setPreviewUrl(null);
       setUploadError(err.message || 'Errore nel caricamento avatar');
     } finally {
       setUploading(false);
@@ -195,7 +215,7 @@ export default function ProfilePage() {
               <label className="form-label" style={{ fontFamily: 'var(--font-hud)', fontSize: '0.8rem' }}>SELEZIONA IMMAGINE (PNG, JPG, WEBP)</label>
               <input
                 type="file"
-                accept="image/*"
+                accept="image/jpeg,image/png,image/gif,image/webp"
                 className="form-control"
                 style={{ background: '#050811' }}
                 onChange={handleFileChange}
