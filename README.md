@@ -35,7 +35,7 @@ Il progetto adotta un'architettura moderna **Back-end REST API (`Node.js + Expre
 ### Back-end (`backend/`)
 - **Runtime & Linguaggio**: Node.js + TypeScript 5
 - **Framework Web**: Express.js 4
-- **Database & ORM**: SQLite (`sqlite3` / `better-sqlite3`) + Sequelize ORM 6
+- **Database & ORM**: SQLite (`sqlite3`) + Sequelize ORM 6
 - **Autenticazione & Sicurezza**: `jsonwebtoken` (JWT), `bcryptjs`, `helmet`, `cors`, `express-rate-limit`, `safe-regex2`, sandbox `node:vm`
 - **Upload File**: Multer 1.4
 - **Testing**: Jest 29 + Supertest 7 (`ts-jest`, SQLite `:memory:`)
@@ -126,7 +126,7 @@ Progetto_Tech_Web/
 ## 🚀 Prerequisiti e Installazione Locale
 
 ### Prerequisiti
-- **Node.js** `>= 18.x` (consigliato Node 20 LTS)
+- **Node.js** `>= 20.x` (consigliato Node 20 LTS o superiore)
 - **npm** `>= 9.x`
 
 > 💡 **Nota per Windows / PowerShell**: se PowerShell blocca gli script `.ps1` (*ExecutionPolicy*), usa `npm.cmd` e `npx.cmd` al posto di `npm` / `npx` (es. `npm.cmd run dev`), oppure esegui nel terminale corrente `Set-ExecutionPolicy -Scope Process -ExecutionPolicy Bypass`.
