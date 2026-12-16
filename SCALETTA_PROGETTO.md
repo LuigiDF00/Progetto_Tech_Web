@@ -114,6 +114,10 @@ Legenda: `[x]` Completato e verificato nel codice · `[ ]` Da fare / da corregge
   - Test 11–12: responsività mobile `375×667` con **0 overflow orizzontale** su `/`, `/riddles`, `/leaderboard` e menu hamburger funzionante + protezione anti-ReDoS in UI su `CreateRiddlePage` (`(a+)+$` bloccata con banner `role="alert"`).
 - [x] **Eseguire tutta la suite Playwright** (`cd frontend; npm.cmd run test:e2e`): **12/12 test E2E verdi** in ~19s, deterministici e ripetibili senza flaky failure.
 
+### 💡 Idee & Rifiniture UI/UX Opzionali (salvate per eventuale polish)
+- [ ] **Podio grafico a gradini in `LeaderboardPage.tsx`** *(100% conforme a Sez. 4.D)*: trasformare le 3 card Top 3 in un vero podio Cyberpunk con piedistalli numerati e altezze crescenti (`#2` gradino medio a sinistra, `#1` gradino più alto al centro, `#3` gradino basso a destra) e sistemare l'ordine su viewport mobile (`≤ 992px`) così che `#1 CHAMPION` compaia sempre per primo in cima (`#1 → #2 → #3`) invece che in mezzo.
+- [ ] **Ricerca per Nome e Cognome autore in `RiddlesPage.tsx`**: esporre anche `author_full_name` (`first_name` + `last_name`) da `GET /api/riddles` e includerlo nella barra di ricerca, così si trovano gli enigmi sia cercando lo `username` (es. `gigi`) sia cercando nome e cognome (es. `Gigi Verdi`).
+
 ---
 
 ## Fase 5 — Documentazione & Consegna Finale (Sez. 5)
