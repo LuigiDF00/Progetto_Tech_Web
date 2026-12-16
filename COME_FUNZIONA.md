@@ -1,101 +1,108 @@
-# 📖 Documentazione Tecnica: Come Funziona RegexRiddle
+# 📖 Documentazione Tecnica: Come Funziona WebTech's RegexRiddle
 
-Benvenuto nella documentazione tecnica ed architetturale di **RegexRiddle**. 
-Questo documento spiega nel dettaglio il funzionamento del motore di sfida, le regole di dominio, l'architettura full-stack in **TypeScript**, i modelli di dati e i flussi end-to-end.
+Questo documento illustra nel dettaglio l'architettura full-stack in **TypeScript**, il modello relazionale dei dati, le difese di sicurezza (in particolare la protezione anti-ReDoS), gli algoritmi di dominio e i flussi End-to-End di **WebTech's RegexRiddle** (Traccia 4.D — Tecnologie Web UniNA 2025/2026).
 
 ---
 
 ## 1. Visione Generale del Progetto
 
-**RegexRiddle** è una piattaforma di hacking logico orientata alla scoperta ed al testing di **Espressioni Regolari (RegEx)**.
+**RegexRiddle** è una piattaforma web di sfide logiche incentrata sulla deduzione e verifica di **Espressioni Regolari (RegEx)**:
 
-A differenza delle tradizionali piattaforme in cui agli utenti viene fornito il pattern e viene chiesto di trovare la stringa corrispondente, in **RegexRiddle** il processo è invertito:
-1. **L'Autore** crea un enigma definendo una **Regex Segreta** ed aggiungendo un insieme di **stringhe di controllo segrete** (positive e negative).
-2. **I Giocatori** vedono solo la descrizione dell'enigma e 2 esempi pubblici (1 positivo e 1 negativo).
-3. **Il Giocatore** propone la propria Regex per scoprire il pattern segreto.
-4. **Il Motore del Server** valuta la Regex del giocatore sulle stringhe di controllo segrete e calcola istantaneamente il tasso di successo.
+1. **L'Autore** (utente registrato) crea un enigma definendo una **regex segreta**, un esempio pubblico positivo, un esempio pubblico negativo e fino a 10 stringhe di controllo positive e 10 negative segrete.
+2. **I Giocatori** consultano titolo, descrizione e i soli due esempi pubblici; né la `secret_regex` né le `ControlString` vengono mai inviate al client.
+3. **Il Giocatore autenticato** (diverso dall'autore dell'enigma) invia una regex proposta tramite la console di risoluzione.
+4. **Il Motore del Server** (`regexService.ts`) valida sintassi e sicurezza della regex proposta, la esegue in sandbox sulle stringhe di controllo segrete e restituisce il feedback dettagliato in tempo reale.
 
 ---
 
 ## 2. Logica di Dominio & Regole di Gioco
 
 ### 2.1 Componenti di un Enigma (`Riddle`)
-Ogni enigma salvato nel database contiene i seguenti campi fondamentali:
-- **Titolo & Descrizione**: Il testo esplicativo visibile ai giocatori.
-- **Regex Segreta dell'Autore (`secret_regex`)**: L'espressione regolare originale concepita dall'autore (memorizzata nel DB e mai inviata al client).
-- **Esempio Positivo Pubblico (`public_pos_example`)**: Una stringa di esempio che DEVE matchare con la regex.
-- **Esempio Negativo Pubblico (`public_neg_example`)**: Una stringa di esempio che NON DEVE matchare con la regex.
-- **Vettori di Controllo Segreti (`control_pos_strings` & `control_neg_strings`)**:
-  - Da 1 a 10 stringhe **Positive** (devono matchare).
-  - Da 1 a 10 stringhe **Negative** (non devono matchare).
+Ogni enigma memorizzato nel database contiene:
+- **Titolo & Descrizione** (`title`, `description`): testo esplicativo pubblico.
+- **Regex Segreta** (`secret_regex`): espressione regolare definita dall'autore, validata lato server in fase di creazione e mai restituita nelle risposte API.
+- **Esempio Positivo Pubblico** (`public_pos_example`): stringa visibile a tutti che deve soddisfare la `secret_regex`.
+- **Esempio Negativo Pubblico** (`public_neg_example`): stringa visibile a tutti che non deve soddisfare la `secret_regex`.
+- **Stringhe di Controllo Segrete** (`ControlString`):
+  - Da 1 a 10 stringhe **Positive** (`is_positive = 1`, devono matchare la `secret_regex`).
+  - Da 1 a 10 stringhe **Negative** (`is_positive = 0`, non devono matchare la `secret_regex`).
+  - L'inserimento di `Riddle` e `ControlString` avviene in una **transazione atomica Sequelize**, garantendo coerenza completa in caso di errore.
 
 ---
 
-### 2.2 Algoritmo di Valutazione dei Tentativi (`Attempt Engine`)
+### 2.2 Motore di Valutazione e Difesa Anti-ReDoS (`regexService.ts`)
 
-Quando un utente invia una Regex proposta $R_{prop}$ per l'enigma $E$:
+Quando un utente invia una regex proposta $R_{\text{prop}}$ verso `POST /api/riddles/:id/attempt`:
 
-1. **Sintassi & Compilazione**:
-   Il server tenta di istanziare la regex in JavaScript:
-   ```typescript
-   const userRegex = new RegExp(proposedRegex);
-   ```
-   Se la sintassi della regex proposta non è valida, viene restituito immediatamente un errore sintattico.
-
-2. **Matching sulle Stringhe Positive Segrete**:
-   Il server itera su tutte le $N_{pos}$ stringhe di controllo positive $S_{pos, i}$:
-   $$\text{passed}_{pos} = \sum_{i=1}^{N_{pos}} \mathbb{I}\left(R_{prop}.\text{test}(S_{pos, i}) == \text{true}\right)$$
-
-3. **Matching sulle Stringhe Negative Segrete**:
-   Il server itera su tutte le $N_{neg}$ stringhe di controllo negative $S_{neg, j}$:
-   $$\text{passed}_{neg} = \sum_{j=1}^{N_{neg}} \mathbb{I}\left(R_{prop}.\text{test}(S_{neg, j}) == \text{false}\right)$$
-
-4. **Criterio di Risoluzione (`is_solved`)**:
-   L'enigma si considera **risolto con successo** se e solo se:
-   $$\text{passed}_{pos} == N_{pos} \quad \text{AND} \quad \text{passed}_{neg} == N_{neg}$$
-
-Se entrambe le condizioni sono verificate, il tentativo viene contrassegnato con `is_solved = 1`, e l'utente guadagna il completamento dell'enigma.
+1. **Controllo anti auto-risoluzione**:
+   Il controller verifica che `riddle.author_id !== req.user.id`; in caso contrario restituisce `403 Forbidden`.
+2. **Validazione sintattica e difesa anti-ReDoS multi-livello**:
+   - **Limite di lunghezza**: pattern regex limitato a 200 caratteri e stringhe di test limitate a 500 caratteri.
+   - **Analisi statica (`safe-regex2`)**: rifiuta pattern con quantificatori annidati potenzialmente soggetti a *catastrophic backtracking* (es. `(a+)+$`), restituendo `400 Bad Request`.
+   - **Compilazione sicura**: verifica della sintassi tramite `new RegExp(pattern)`.
+   - **Esecuzione in sandbox (`node:vm`)**: ogni test sulla stringa avviene in un contesto isolato con **timeout di 50 ms**, prevenendo il blocco dell'event loop di Node.js anche contro pattern patologici non catturati staticamente.
+3. **Valutazione sulle stringhe di controllo segrete**:
+   - **Positive superate**:
+     $$\text{pos\_passed\_count} = \sum_{i=1}^{N_{\text{pos}}} \mathbb{I}\!\left(R_{\text{prop}}.\text{test}(S_{\text{pos}, i}) = \text{true}\right)$$
+   - **Negative scartate correttamente** e **negative soddisfatte erroneamente**:
+     $$\text{neg\_passed\_count} = \sum_{j=1}^{N_{\text{neg}}} \mathbb{I}\!\left(R_{\text{prop}}.\text{test}(S_{\text{neg}, j}) = \text{false}\right), \qquad \text{neg\_matched\_count} = N_{\text{neg}} - \text{neg\_passed\_count}$$
+4. **Criterio di risoluzione (`is_solved`)**:
+   L'enigma risulta risolto se e solo se:
+   $$\text{pos\_passed\_count} = N_{\text{pos}} \quad \land \quad \text{neg\_passed\_count} = N_{\text{neg}}$$
 
 ---
 
-### 2.3 Algoritmo della Classifica (`Global Leaderboard`)
+### 2.3 Algoritmo della Classifica Globale (`leaderboardService.ts`)
 
-La classifica globale ordina gli utenti registrati secondo **due criteri in ordine di priorità (Lexicographical Ranking)**:
+La classifica globale include tutti gli utenti con almeno 1 enigma risolto e li ordina secondo due criteri lessicografici:
 
-1. **Priorità 1 — Numero di Enigmi Distinti Risolti (`riddles_solved`)**:
-   Ordina in modo decrescente gli utenti che hanno risolto il maggior numero di enigmi unici.
-2. **Priorità 2 — Minor Numero Medio di Tentativi (`avg_attempts`)**:
-   In caso di parità sul numero di enigmi risolti, prevale l'utente che ha impiegato **meno tentativi in media** per ciascun enigma risolto:
-   $$\text{avg\_attempts} = \frac{\text{Totale Tentativi Invati dall'Utente sugli Enigmi Risolti}}{\text{Numero di Enigmi Risolti dall'Utente}}$$
+1. **Priorità 1 — Enigmi distinti risolti (`riddles_solved`, decrescente)**.
+2. **Priorità 2 — Minor numero medio di tentativi (`avg_attempts`, crescente)**.
+
+La funzione condivisa `computeAttemptMetrics` (usata sia per la classifica sia per il profilo utente) raggruppa i tentativi per `riddle_id` in ordine cronologico (`created_at ASC, id ASC`) e, per ogni enigma effettivamente risolto, conta esclusivamente i tentativi effettuati **fino alla prima risoluzione inclusa** (ignorando eventuali tentativi su enigmi ancora non risolti o rieseguiti dopo aver già risolto la sfida):
+
+$$\text{avg\_attempts} = \frac{\sum_{r \in \text{Risolti}} \text{tentativi\_fino\_alla\_prima\_risoluzione}(r)}{|\text{Risolti}|}$$
 
 ---
 
-## 3. Architettura Backend (Node.js + Express + Sequelize + TypeScript)
+## 3. Architettura Back-end (`Node.js + Express + Sequelize + TypeScript`)
 
-Il backend segue il pattern **MVC (Model-View-Controller)** totalmente convertito in **TypeScript** con type safety rigorosa.
+Il back-end adotta una struttura modulare a livelli (**Routes → Middlewares → Controllers → Services → Models**) tipizzata al 100% in TypeScript:
 
 ```text
 backend/src/
-├── config/database.ts     # Inizializzazione Sequelize SQLite
-├── controllers/           # Gestione delle richieste HTTP
-│   ├── authController.ts
-│   ├── riddleController.ts
-│   ├── attemptController.ts
-│   ├── profileController.ts
-│   └── leaderboardController.ts
-├── db/                    # Seeding e file SQLite database
-├── middleware/            # Auth JWT (authMiddleware.ts) & Upload (uploadMiddleware.ts)
-├── models/                # Modelli relazionali Sequelize
+├── config/
+│   └── env.ts                  # Gestione .env, fail-fast JWT_SECRET in produzione, parsing CORS/rate-limit
+├── controllers/
+│   ├── authController.ts       # /api/auth (register, login, me)
+│   ├── riddleController.ts     # /api/riddles (lista, dettaglio, creazione, invio tentativo)
+│   ├── userController.ts       # /api/users (profilo autenticato, update profilo, stats pubbliche, avatar)
+│   └── leaderboardController.ts# /api/leaderboard (classifica globale)
+├── db/
+│   ├── database.ts             # Configurazione Sequelize / SQLite (file locale o :memory: in NODE_ENV=test)
+│   └── seed.ts                 # Script di seeding con validazione automatica tramite regexService
+├── middlewares/
+│   ├── authMiddleware.ts       # Verifica Bearer JWT (authenticateToken e optionalAuth)
+│   ├── errorHandler.ts         # Gestione centralizzata errori HTTP, Multer (400/413) e CORS (403)
+│   ├── rateLimitMiddleware.ts  # Protezione brute-force su auth e flood sui tentativi
+│   └── uploadMiddleware.ts     # Upload avatar Multer con allowlist MIME/estensioni e limite 2 MB
+├── models/
 │   ├── User.ts
 │   ├── Riddle.ts
 │   ├── ControlString.ts
-│   └── Attempt.ts
-├── routes/                # Rotte RESTful (/api/auth, /api/riddles, ecc.)
-├── services/              # Regex evaluation engine & query aggregazioni
-└── server.ts              # Entry point Express.js
+│   ├── Attempt.ts
+│   └── index.ts                # Associazioni relazionali Sequelize
+├── routes/                     # Definizione router REST Express
+├── services/
+│   ├── regexService.ts         # Validazione regex, anti-ReDoS e valutazione tentativi
+│   └── leaderboardService.ts   # Calcolo metriche utente e ordinamento classifica
+├── types/
+│   └── express.d.ts            # Estensione tipo Express.Request con req.user
+├── app.ts                      # Configurazione Express (helmet, CORS, JSON 50kb, static /uploads, rotte)
+└── server.ts                   # Connessione DB, sync modelli e avvio server HTTP
 ```
 
-### 3.1 Modello Relazionale dei Dati (Database ER)
+### 3.1 Modello Relazionale dei Dati (ER)
 
 ```mermaid
 erDiagram
@@ -108,6 +115,9 @@ erDiagram
         int id PK
         string username
         string email
+        string first_name
+        string last_name
+        text bio
         string password_hash
         string avatar_url
     }
@@ -125,8 +135,8 @@ erDiagram
     CONTROL_STRINGS {
         int id PK
         int riddle_id FK
-        string test_string
-        enum type "pos | neg"
+        string string_value
+        int is_positive
     }
 
     ATTEMPTS {
@@ -135,85 +145,86 @@ erDiagram
         int riddle_id FK
         string proposed_regex
         int pos_passed_count
-        int total_pos_count
         int neg_passed_count
+        int total_pos_count
         int total_neg_count
-        boolean is_solved
+        int is_solved
     }
 ```
 
 ---
 
-## 4. Architettura Frontend (React + Vite + TypeScript)
+## 4. Architettura Front-end (`React 18 + Vite + TypeScript`)
 
-Il frontend è sviluppato come **Single Page Application (SPA)** in **React 18 + TypeScript**, con un design system **Vanilla CSS** stile **Cyberpunk 2077 HUD & Retro Arcade**.
+Il front-end è una **Single Page Application (SPA)** completamente responsive, sviluppata con React 18, TypeScript e Vanilla CSS 3:
 
 ```text
 frontend/src/
-├── components/            # Componenti Navbar, Footer, PixelIcons
-├── context/               # AuthContext.tsx (Stato autenticazione utente)
-├── pages/                 # Pagine SPA
-│   ├── HomePage.tsx
-│   ├── RiddlesPage.tsx
-│   ├── RiddleDetailPage.tsx
-│   ├── CreateRiddlePage.tsx
-│   ├── LeaderboardPage.tsx
-│   ├── ProfilePage.tsx
-│   └── RulesPage.tsx
-├── services/              # Client API HTTP Axios/Fetch
-├── types/                 # Type interfaces TypeScript (User, Riddle, Attempt)
-├── index.css              # Design System HUD Cyberpunk (CRT scanlines, neon, glass)
-└── main.tsx               # Bootstrapping React
+├── components/
+│   ├── AuthModal.tsx           # Modale Login / Registrazione con validazione client/server
+│   ├── Navbar.tsx              # Barra di navigazione responsive con menu hamburger mobile
+│   ├── Footer.tsx              # Footer applicativo
+│   └── PixelIcons.tsx          # Icone SVG pixel art personalizzate
+├── context/
+│   └── AuthContext.tsx         # Gestione stato utente, token JWT in localStorage e refresh sessione
+├── pages/
+│   ├── HomePage.tsx            # Landing page pubblica con preview sfide e accesso rapido
+│   ├── RulesPage.tsx           # Manuale interattivo sulle regole del gioco e della classifica
+│   ├── RiddlesPage.tsx         # Galleria sfide con filtri stato e ricerca (titolo/descrizione/username/nome autore)
+│   ├── RiddleDetailPage.tsx    # Console tentativi, barre di progresso, feedback dettagliato e storico
+│   ├── CreateRiddlePage.tsx    # Form creazione enigma + gestione dinamica stringhe di controllo segrete
+│   ├── LeaderboardPage.tsx     # Podio grafico Hologram Stage Top 3 + classifica globale completa
+│   └── ProfilePage.tsx         # Modifica nome/cognome/bio, upload avatar con anteprima live e metriche
+├── services/
+│   └── api.ts                  # Client HTTP Fetch nativo tipizzato con gestione Bearer token
+├── types/
+│   └── index.ts                # Interfacce TypeScript (User, Riddle, Attempt, LeaderboardEntry)
+├── App.tsx                     # Configurazione React Router v6 e guardie rotte autenticate
+├── index.css                   # Design System Cyberpunk HUD (variabili CSS, CRT scanlines, media queries)
+└── main.tsx                    # Entry point React
 ```
 
-### 4.1 Caratteristiche del Design System Cyberpunk
-- **Font Typographic Stack**:
-  - `Orbitron`: Per titoli HUD, loghi e intestazioni al neon.
-  - `JetBrains Mono`: Per i blocchi di codice, espressioni regolari e stringhe di test.
-  - `Press Start 2P`: Per trofei pixel ed elementi arcade.
-- **Terminali CRT**: Effetto scanline ottenuto tramite gradienti lineari sovrapposti e neon glow verde/rosa.
-- **Top 3 Cyber Podium**: Carte podium tridimensionali illuminate in Oro, Argento e Bronzo.
+### 4.1 Design System & Responsività
+- **Palette & Tipografia**: font `Orbitron` (titoli HUD), `JetBrains Mono` (regex, codice e stringhe di test) e `Press Start 2P` (trofei e badge arcade).
+- **Hologram Stage Podium**: podio tridimensionale a tre gradini (`#2`, `#1`, `#3`) con avatar circolari, badge trofeo e layout adattivo a 3 colonne anche su viewport mobile `375×667`.
+- **Zero Overflow Orizzontale**: breakpoint CSS dedicati (`≤ 992px`, `≤ 900px`, `≤ 768px`, `≤ 640px`), griglie fluide e menu hamburger mobile, verificati tramite test E2E su tutte le viste principali.
 
 ---
 
-## 5. Flusso Dati End-to-End
+## 5. Flusso Dati End-to-End di un Tentativo
 
 ```mermaid
 sequenceDiagram
     autonumber
     actor Utente as Giocatore
-    participant Client as Frontend (React TS)
-    participant Server as Backend Express (TS)
-    participant DB as Database SQLite
+    participant Client as Frontend (React + Vite)
+    participant Server as Backend (Express TS)
+    participant Engine as RegexService (safe-regex2 + vm)
+    participant DB as SQLite (Sequelize)
 
-    Utente->>Client: Inserisce Regex Proposta (es. ^[0-9]{4}$)
-    Client->>Server: POST /api/riddles/:id/attempts (con Bearer Token JWT)
-    Server->>Server: Verifica token JWT tramite AuthMiddleware
+    Utente->>Client: Inserisce Regex proposta (es. ^[0-9]{4}$)
+    Client->>Server: POST /api/riddles/:id/attempt (Bearer JWT)
+    Server->>Server: AuthMiddleware + AttemptRateLimiter
     Server->>DB: Recupera Riddle e ControlStrings segrete
-    Server->>Server: Esegue regex su stringhe positive e negative segrete
-    Server->>DB: Salva nuovo record in ATTEMPTS
-    Server-->>Client: Restituisce JSON con pos_passed, neg_passed, is_solved
-    Client->>Client: Aggiorna dashboard HUD e barre di progresso in tempo reale
-    Client-->>Utente: Visualizza feedback "RISOLTO CON SUCCESSO" o "TENTATIVO FALLITO"
+    Server->>Server: Verifica riddle.author_id != req.user.id (altrimenti 403)
+    Server->>Engine: Validazione sintattica, anti-ReDoS e test in sandbox vm (50 ms)
+    Engine-->>Server: pos_passed, neg_passed, neg_matched, is_solved
+    Server->>DB: Inserisce record in ATTEMPTS
+    Server-->>Client: JSON con risultato dettagliato (senza mai esporre secret_regex / ControlStrings)
+    Client-->>Utente: Aggiorna barre di progresso, feedback e storico tentativi
 ```
 
 ---
 
-## 6. Guida ai Comandi Utili
+## 6. Comandi di Sviluppo, Build e Verifica
 
-| Comando | Ambiente | Descrizione |
-|---|---|---|
-| `npm run dev` | `backend/` | Avvia il server backend con ricaricamento automatico (`tsx watch`). |
-| `npm run seed` | `backend/` | Inizializza il database SQLite con dati dummy di test. |
-| `npm test` | `backend/` | Esegue i test di integrazione ed unità Jest. |
-| `npm run dev` | `frontend/` | Avvia l'ambiente di sviluppo Vite con HMR. |
-| `npm run build` | `frontend/` | Compila il codice TypeScript ed esegue il bundling per la produzione. |
-
----
-
-## 🎓 Note per la Valutazione Accademica
-
-- **Modularità**: Netta separazione tra backend MVC RESTful e client frontend React SPA.
-- **Type Safety**: Copertura TypeScript al 100% sia lato backend che frontend per prevenire errori a runtime.
-- **Sicurezza**: Cifratura password (Bcrypt), autenticazione tramite JWT token, disabilitazione del rendering delle regex segrete verso il client.
-- **UX/UI**: Cura maniacale dell'estetica con un tema Cyberpunk originale, responsive e accessibile.
+| Comando | Directory | Descrizione |
+| :--- | :--- | :--- |
+| `npm run seed` | `backend/` | Inizializza il database SQLite locale con i dati demo validati |
+| `npm run dev` | `backend/` | Avvia il back-end in modalità sviluppo con hot-reload (`tsx watch`) |
+| `npm run build` | `backend/` | Compila il back-end TypeScript in `backend/dist/` |
+| `npm start` | `backend/` | Avvia il back-end compilato (`node dist/server.js`) |
+| `npm test` | `backend/` | Esegue i **31 test automatici** Jest + Supertest su SQLite `:memory:` |
+| `npm run dev` | `frontend/` | Avvia il front-end Vite con HMR e proxy su `/api` e `/uploads` |
+| `npm run build` | `frontend/` | Verifica TypeScript (`tsc`) e genera il bundle statico di produzione in `frontend/dist/` |
+| `npm run test:e2e` | `frontend/` | Esegue i **12 test End-to-End** Playwright in ambiente isolato (`5050`/`5174`, `NODE_ENV=test`) |
