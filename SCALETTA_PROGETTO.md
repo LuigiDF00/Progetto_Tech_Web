@@ -101,7 +101,7 @@ Legenda: `[x]` Completato e verificato nel codice · `[ ]` Da fare / da corregge
 
 ### 4.2 Test Backend (API / Integrazione)
 - [x] **12 test automatici Jest + Supertest** in `backend/tests/api.test.ts` (health, auth, validazione creazione enigma, tentativi errati/corretti, classifica).
-- [x] **Aggiornare `backend/tests/api.test.ts` e suite backend**: suite Jest + Supertest estesa a **31/31 test verdi** su 4 file (`api.test.ts`, `leaderboard.test.ts`, `regexService.test.ts`, `security.test.ts`), coprendo auto-risoluzione `403`, `neg_matched_count`, profilo, formula classifica, `401` guest, anti-ReDoS, `helmet`, CORS, rate limiting, upload e privacy.
+- [x] **Aggiornare `backend/tests/api.test.ts` e suite backend**: suite Jest + Supertest estesa a **31/31 test verdi** su 4 file (`api.test.ts`, `leaderboard.test.ts`, `regexService.test.ts`, `security.test.ts`), isolata su SQLite `:memory:` in `NODE_ENV=test` (non sovrascrive più `regexriddle.db`), coprendo auto-risoluzione `403`, `neg_matched_count`, profilo, formula classifica, `401` guest, anti-ReDoS, `helmet`, CORS, rate limiting, upload e privacy.
 
 ### 4.3 Test End-to-End Automatici (Requisito obbligatorio: ≥ 10 test E2E)
 - [x] **Setup Playwright** configurato in `frontend/playwright.config.js` con 11 test scritti in `frontend/tests/e2e.spec.js`.
