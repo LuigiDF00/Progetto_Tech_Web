@@ -123,6 +123,10 @@ export default function LeaderboardPage() {
                   {leaderboard.map((item, index) => {
                     const rank = index + 1;
                     const solved = item.riddles_solved ?? item.solved_count ?? 0;
+                    const avatarRankClass =
+                      rank === 1 ? 'avatar-rank-gold' :
+                      rank === 2 ? 'avatar-rank-silver' :
+                      rank === 3 ? 'avatar-rank-bronze' : '';
 
                     return (
                       <tr key={item.user_id || index}>
@@ -134,7 +138,7 @@ export default function LeaderboardPage() {
                         </td>
                         <td>
                           <div style={{ display: 'flex', alignItems: 'center', gap: '0.85rem' }}>
-                            <div className="avatar-pixel-frame" style={{ width: '36px', height: '36px' }}>
+                            <div className={`avatar-pixel-frame ${avatarRankClass}`} style={{ width: '36px', height: '36px' }}>
                               {item.avatar_url ? (
                                 <img src={item.avatar_url} alt={item.username} className="avatar-img" />
                               ) : (
