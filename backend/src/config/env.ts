@@ -63,7 +63,9 @@ export const env = {
   port: parsePositiveInt(process.env.PORT, 5000),
   jwtSecret: resolveJwtSecret(process.env),
   jwtExpiresIn: (process.env.JWT_EXPIRES_IN?.trim() || '7d') as SignOptions['expiresIn'],
-  dbPath: process.env.DB_PATH?.trim() || path.join(__dirname, '../../data/regexriddle.db'),
+  dbPath:
+    process.env.DB_PATH?.trim() ||
+    (nodeEnv === 'test' ? ':memory:' : path.join(__dirname, '../../data/regexriddle.db')),
   corsOrigins: parseCorsOrigins(process.env.CORS_ORIGIN),
   rateLimitAuthWindowMs: parsePositiveInt(process.env.RATE_LIMIT_AUTH_WINDOW_MS, 15 * 60 * 1000),
   rateLimitAuthMax: parsePositiveInt(process.env.RATE_LIMIT_AUTH_MAX, 20),
