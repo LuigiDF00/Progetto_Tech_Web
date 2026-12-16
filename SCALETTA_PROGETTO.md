@@ -85,6 +85,9 @@ Legenda: `[x]` Completato e verificato nel codice · `[ ]` Da fare / da corregge
 - [x] **Protezione anti-ReDoS robusta** (`backend/src/services/regexService.ts`, `riddleController.ts`): difesa multi-livello con limite lunghezza (200 char regex / 500 char stringhe di verifica), analisi statica `safe-regex2` contro quantificatori annidati e sandbox runtime `node:vm` con timeout 50 ms; verificata con test unitari (`backend/tests/regexService.test.ts`) e test API (`400` su creazione e tentativi).
 - [x] **Hardening Express & configurazione ambiente**: header `helmet` (con `Cross-Origin-Resource-Policy: cross-origin` per `/uploads/avatars`), CORS configurabile via `CORS_ORIGIN`, limite payload `50kb`, rate limiting su login/register e tentativi (`rateLimitMiddleware.ts`, disabilitato in `NODE_ENV=test`), gestione sicura di `JWT_SECRET` in `backend/src/config/env.ts` (fail-fast in produzione se < 32 caratteri) con `backend/.env.example`, mascheramento errori `500` in produzione e rimozione `email` dal profilo pubblico `GET /api/users/profile/:id` (verificato con `backend/tests/security.test.ts`).
 - [x] **Compilazione TypeScript pulita**: risolti gli errori `tsc` in `backend/` (`riddleController.ts`, `userController.ts`, `leaderboardService.ts`, `User.ts`) e verificato `npm run build` pulito in entrambe le directory (`backend/` e `frontend/`).
+- [x] **Rifinitura feedback UI su errori di validazione e sicurezza**:
+  - `CreateRiddlePage.tsx`: banner di errore (`role="alert"`) posizionato sopra il pulsante di invio con `scrollIntoView` automatico (così errori ReDoS/validazione sono immediatamente visibili senza risalire) e corretto refuso `REGULAR EXPR.`.
+  - `ProfilePage.tsx`: anteprima avatar creata solo per MIME immagine consentiti (`JPEG`/`PNG`/`GIF`/`WEBP`), `accept` allineato al backend, pulizia `previewUrl` su upload rifiutato e `URL.revokeObjectURL` in cleanup (risolta icona immagine rotta su file non validi).
 
 ---
 
