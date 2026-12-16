@@ -210,17 +210,27 @@ test.describe.serial('RegexRiddle Full End-to-End Test Suite', () => {
     await expect(page.getByRole('button', { name: /INVIA RISPOSTA/i })).toHaveCount(0);
   });
 
-  test('Test 7: Galleria Sfide e Ricerca Enigma', async ({ page }) => {
+  test('Test 7: Galleria Sfide e Ricerca Enigma (titolo, username e nome/cognome)', async ({ page }) => {
     await page.goto('/riddles');
     await expect(page.getByRole('heading', { name: /GALLERIA SFIDE/i })).toBeVisible();
 
     await page.getByRole('button', { name: /^FILTRI$/i }).click();
-    await page.locator('input[placeholder*="Cerca per titolo"]').fill(testRiddle.title);
+    const searchInput = page.locator('input[placeholder*="Cerca per titolo"]');
 
+    // Ricerca per titolo
+    await searchInput.fill(testRiddle.title);
     const card = page.locator('.riddle-card').filter({ hasText: testRiddle.title }).first();
     await expect(card).toBeVisible();
     await expect(card.getByText(`✓ ${testRiddle.public_pos_example}`)).toBeVisible();
     await expect(card.getByText(`✗ ${testRiddle.public_neg_example}`)).toBeVisible();
+
+    // Ricerca per username autore (comportamento esistente)
+    await searchInput.fill(authorUser.username);
+    await expect(card).toBeVisible();
+
+    // Ricerca per nome e cognome autore (aggiunta)
+    await searchInput.fill('Marco Neri');
+    await expect(card).toBeVisible();
   });
 
   test('Test 8: Secondo Utente Risolutore — Tentativo Errato e Verifica Feedback Negativo', async ({ page }) => {
@@ -255,9 +265,15 @@ test.describe.serial('RegexRiddle Full End-to-End Test Suite', () => {
     await expect(page.getByText('SOLVED').first()).toBeVisible();
   });
 
-  test('Test 10: Consulta Classifica Globale (Leaderboard)', async ({ page }) => {
+  test('Test 10: Consulta Classifica Globale (Podio Hologram e Tabella)', async ({ page }) => {
     await page.goto('/leaderboard');
     await expect(page.getByRole('heading', { name: /CLASSIFICA GIOCATORI/i })).toBeVisible();
+
+    const goldSlot = page.locator('.podium-holo-gold');
+    await expect(goldSlot).toBeVisible();
+    await expect(goldSlot.getByText(solverUser.username)).toBeVisible();
+    await expect(goldSlot.getByText('#1')).toBeVisible();
+    await expect(goldSlot.getByText('2.0 avg')).toBeVisible();
 
     const solverRow = page.locator('table.cyber-table tbody tr').filter({ hasText: solverUser.username });
     await expect(solverRow).toBeVisible();

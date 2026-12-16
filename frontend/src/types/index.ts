@@ -32,6 +32,7 @@ export interface Riddle {
   created_at: string;
   author_id: number;
   author_name: string;
+  author_full_name?: string | null;
   author_avatar?: string | null;
   total_attempts?: number;
   solved_by_count?: number;
